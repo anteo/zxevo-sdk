@@ -1,41 +1,45 @@
 .DEFAULT_GOAL := all
 
-.PHONY: all submodules baseconf-lib tsconf-lib examples examples-all examples-baseconf examples-tsconf examples-evosdk examples-xnx emulator test test-appmake release clean
+.PHONY: all submodules exx-submodule baseconf-lib tsconf-lib examples examples-all examples-baseconf examples-tsconf examples-evosdk examples-xnx emulator test test-appmake release clean
 
 PYTHON ?= python3
 SUITE ?= all
 CASE ?=
+SUBMODULE_DEPS := $(if $(filter 1,$(SKIP_SUBMODULES)),,exx-submodule)
 
 all: baseconf-lib tsconf-lib
 
 submodules:
 	git submodule update --init --recursive
 
-baseconf-lib:
-	$(MAKE) -C lib/baseconf all
+exx-submodule:
+	git submodule update --init --recursive -- upstream/exx
 
-tsconf-lib:
-	$(MAKE) -C lib/tsconf all
+baseconf-lib: $(SUBMODULE_DEPS)
+	$(MAKE) -C lib/baseconf all SKIP_SUBMODULES=1
+
+tsconf-lib: $(SUBMODULE_DEPS)
+	$(MAKE) -C lib/tsconf all SKIP_SUBMODULES=1
 
 examples: examples-baseconf examples-tsconf
 
 # The three groups build the same TSConf archive. Finish each before starting the next.
 examples-all: examples
-	$(MAKE) examples-evosdk
-	$(MAKE) examples-xnx
+	$(MAKE) examples-evosdk SKIP_SUBMODULES=1
+	$(MAKE) examples-xnx SKIP_SUBMODULES=1
 
-examples-baseconf: appmake
-	$(MAKE) -C lib/baseconf examples
+examples-baseconf: $(SUBMODULE_DEPS) appmake
+	$(MAKE) -C lib/baseconf examples SKIP_SUBMODULES=1
 
-examples-tsconf: appmake
-	$(MAKE) -C lib/tsconf examples
+examples-tsconf: $(SUBMODULE_DEPS) appmake
+	$(MAKE) -C lib/tsconf examples SKIP_SUBMODULES=1
 
 # Asset recipes prepare Python dependencies automatically; z88dk-zx0 is required.
-examples-evosdk: appmake
-	$(MAKE) -C lib/tsconf/examples/evosdk all
+examples-evosdk: $(SUBMODULE_DEPS) appmake
+	$(MAKE) -C lib/tsconf/examples/evosdk all SKIP_SUBMODULES=1
 
-examples-xnx: appmake
-	$(MAKE) -C lib/tsconf/examples/xnx all
+examples-xnx: $(SUBMODULE_DEPS) appmake
+	$(MAKE) -C lib/tsconf/examples/xnx all SKIP_SUBMODULES=1
 
 emulator:
 	$(MAKE) -C zesarux $(if $(ROM),ROM="$(abspath $(ROM))") \
@@ -47,7 +51,7 @@ emulator:
 test: export ZX_TEST_SUITE := $(strip $(SUITE))
 test: export ZX_TEST_CASE := $(strip $(CASE))
 test: export ZX_TEST_JOBS := $(strip $(JOBS))
-test:
+test: $(SUBMODULE_DEPS)
 	@$(PYTHON) tools/test_runner/runner.py "$$ZX_TEST_SUITE" check \
 		$(if $(strip $(JOBS)),--jobs "$$ZX_TEST_JOBS") \
 		$(if $(strip $(CASE)),--case "$$ZX_TEST_CASE") \

@@ -27,13 +27,19 @@ SDK на C и Z80 ASM для приложений ZX Evolution под BaseConf �
 
 ## Быстрый старт
 
-Для сборки обеих библиотек нужны GNU Make и z88dk с компилятором SDCC и библиотекой classic.
+Для сборки обеих библиотек нужны GNU Make, z88dk с компилятором SDCC и
+библиотекой classic, а также Python 3.10 или новее для EXX.
 
 ```sh
 export PATH="/path/to/z88dk/bin:$PATH"
 export ZCCCFG="/path/to/z88dk/lib/config"
 make
 ```
+
+Make сам инициализирует закреплённую версию EXX в `upstream/exx`. При сборке
+`.exx` переводится в ассемблер z88dk в каталоге сборки. Полученные объектные
+файлы попадают в библиотеку вместе с объектами из C и ASM.
+[Руководство по EXX](https://github.com/anteo/exx/blob/main/MANUAL.ru.md).
 
 Команда `make examples` собирает TAP для BASIC 48, а `make test` запускает тесты в эмуляторе.
 [Загрузка примеров](lib/common/README.ru.md#профиль-запуска-из-basic-48) ·

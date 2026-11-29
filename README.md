@@ -28,13 +28,19 @@ APIs, BASIC 48 examples, and tests that run in ZEsarUX.
 
 ## Quick start
 
-Build both libraries with GNU Make and z88dk (SDCC and classic library).
+Build both libraries with GNU Make, z88dk (SDCC and classic library), and
+Python 3.10 or later for EXX.
 
 ```sh
 export PATH="/path/to/z88dk/bin:$PATH"
 export ZCCCFG="/path/to/z88dk/lib/config"
 make
 ```
+
+Make initializes the pinned EXX submodule in `upstream/exx`. The library build
+translates `.exx` sources into z88dk assembly in the build directory and archives
+the resulting objects with the C and ASM objects.
+[EXX language guide](https://github.com/anteo/exx/blob/main/MANUAL.md)
 
 Run `make examples` to build the BASIC 48 TAPs or `make test` to run the emulator suites. See the
 [example launch instructions](lib/common/README.en.md#basic-48-startup-profile) and

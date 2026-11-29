@@ -56,9 +56,10 @@ endif
 endif
 
 BASECONF_LIBRARY_INPUTS := $(BASECONF_ROOT)/Makefile $(BASECONF_ROOT)/baseconf.mk \
-	$(wildcard $(ZX_COMMON_ROOT)/src/*/z80/*.asm $(ZX_COMMON_ROOT)/src/*/z80/*.inc) \
+	$(ZX_COMMON_ROOT)/exx.mk \
+	$(wildcard $(ZX_COMMON_ROOT)/src/*/z80/*.asm $(ZX_COMMON_ROOT)/src/*/z80/*.exx $(ZX_COMMON_ROOT)/src/*/z80/*.inc) \
 	$(wildcard $(ZX_COMMON_ROOT)/src/*/c/*.c $(ZX_COMMON_ROOT)/src/*/*.h) \
 	$(wildcard $(ZX_COMMON_ROOT)/include/zx/*.h) \
-	$(shell find $(BASECONF_ROOT)/src $(BASECONF_ROOT)/include -type f \( -name '*.c' -o -name '*.asm' -o -name '*.h' -o -name '*.inc' \) | sort)
+	$(shell find $(BASECONF_ROOT)/src $(BASECONF_ROOT)/include -type f \( -name '*.c' -o -name '*.asm' -o -name '*.exx' -o -name '*.h' -o -name '*.inc' \) | sort)
 
 include $(ZX_COMMON_ROOT)/../../tools/appmake/appmake.mk

@@ -41,9 +41,10 @@ ASMFLAGS := -Ca-I$(BASECONF_ROOT)/src -Ca-I$(COMMON_ASM_INCLUDE) $(addprefix -Ca
 ifeq ($(BASECONF_CONSOLE_NO_DEFAULT_FONT),1)
 CFLAGS += -DBASECONF_CONSOLE_NO_DEFAULT_FONT
 endif
-SOURCES := $(shell find src -type f \( -name '*.c' -o -name '*.asm' \) ! -name baseconf.asm | sort)
+SOURCES := $(shell find src -type f \( -name '*.c' -o -name '*.asm' -o -name '*.exx' \) ! -name baseconf.asm | sort)
 C_SOURCES := $(filter %.c,$(SOURCES))
 ASM_SOURCES := $(filter %.asm,$(SOURCES))
+EXX_SOURCES := $(filter %.exx,$(SOURCES))
 COMMON_ASM := $(sort $(wildcard ../common/src/*/z80/*.asm))
 COMMON_C := $(sort $(wildcard ../common/src/*/c/*.c))
 COMMON_OBJECTS := $(patsubst ../common/src/%.asm,$(BUILD)/common/%.o,$(COMMON_ASM)) \
@@ -55,6 +56,9 @@ HEADERS := $(shell find include src -type f \( -name '*.h' -o -name '*.inc' \) |
 HEADERS += $(COMMON_C_HEADERS) $(COMMON_ASM_HEADERS)
 C_OBJECTS := $(patsubst src/%.c,$(BUILD)/%.o,$(C_SOURCES))
 ASM_OBJECTS := $(patsubst src/%.asm,$(BUILD)/asm_%.o,$(ASM_SOURCES))
+EXX_OBJECTS := $(patsubst src/%.exx,$(BUILD)/asm_%.o,$(EXX_SOURCES))
+include $(ZX_COMMON_ROOT)/exx.mk
+
 .PHONY: all clean help FORCE
 all: $(BUILD)/baseconf.lib
 
@@ -77,7 +81,7 @@ $(BUILD):
 	mkdir -p $@
 
 $(BUILD)/baseconf.sources: FORCE | $(BUILD)
-	@printf '%s\n' $(SOURCES) $(COMMON_ASM) $(COMMON_C) > $@.tmp
+	@printf '%s\n' $(SOURCES) $(COMMON_ASM) $(COMMON_C) $(COMMON_EXX) > $@.tmp
 	@cmp -s $@.tmp $@ || mv $@.tmp $@
 	@rm -f $@.tmp
 
@@ -96,6 +100,12 @@ $(BUILD)/asm_%.o: src/%.asm $(HEADERS) baseconf.mk $(BUILD)/compile-flags | $(BU
 	@mkdir -p $(dir $@)
 	$(ZCC) $(CFLAGS) $(ASMFLAGS) -c -o $@ $<
 
+ifneq ($(EXX_OBJECTS),)
+$(EXX_OBJECTS): $(BUILD)/asm_%.o: $(BUILD)/exx/%.asm $(HEADERS) baseconf.mk $(BUILD)/compile-flags | $(BUILD)
+	@mkdir -p $(dir $@)
+	$(ZCC) $(CFLAGS) $(ASMFLAGS) -c -o $@ $<
+endif
+
 $(BUILD)/common/%.o: ../common/src/%.asm Makefile $(COMMON_ASM_HEADERS)
 	@mkdir -p $(dir $@)
 	$(Z80ASM) -mz80 -I$(COMMON_ASM_INCLUDE) -o=$@ $<
@@ -104,9 +114,9 @@ $(BUILD)/common/%.o: ../common/src/%.c Makefile $(COMMON_C_HEADERS) $(BUILD)/com
 	@mkdir -p $(dir $@)
 	$(ZCC) $(COMMON_CFLAGS) -c -o $@ $<
 
-$(BUILD)/baseconf.lib: Makefile baseconf.mk $(BUILD)/baseconf.sources $(C_OBJECTS) $(ASM_OBJECTS) $(COMMON_OBJECTS)
+$(BUILD)/baseconf.lib: Makefile baseconf.mk $(BUILD)/baseconf.sources $(C_OBJECTS) $(ASM_OBJECTS) $(EXX_OBJECTS) $(COMMON_OBJECTS)
 	rm -f $@
-	$(Z80ASM) -x=$@ -m=z80 $(C_OBJECTS) $(ASM_OBJECTS) $(COMMON_OBJECTS)
+	$(Z80ASM) -x=$@ -m=z80 $(C_OBJECTS) $(ASM_OBJECTS) $(EXX_OBJECTS) $(COMMON_OBJECTS)
 
 ZX_EXAMPLE_FLAGS = $(BASECONF_BASIC48_FLAGS)
 ZX_EXAMPLE_DEPS := Makefile baseconf.mk $(BASECONF_CFG) $(BUILD)/baseconf.lib \
