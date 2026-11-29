@@ -1,0 +1,94 @@
+From: Anton Argirov <anton.argirov@gmail.com>
+Date: Mon, 30 Nov 2026 04:26:00 +0700
+Subject: [PATCH] fix(zxevo): address all Gluk EEPROM banks
+
+The AVR maps F0h-FFh to one of 256 EEPROM banks when Control C
+enables the EEPROM window. Give the shared Gluk implementation its
+own 4 KiB of storage and use Control A as the bank latch on both
+BaseConf and TSConf. BaseConf reads the latch back so callers can save
+and restore the bank around a transfer.
+
+---
+diff --git a/src/machines/baseconf.c b/src/machines/baseconf.c
+--- a/src/machines/baseconf.c
++++ b/src/machines/baseconf.c
+@@ -750,6 +750,13 @@ static z80_byte baseconf_ps2_read(void)
+     return value;
+ }
+ 
++static z80_byte gluk_eeprom[0x1000];
++
++static unsigned gluk_eeprom_address(z80_byte index)
++{
++    return (zxevo_nvram[0x0a]<<4) | (index&0x0f);
++}
++
+ // Lee la celda CMOS seleccionada y sus extensiones AVR; devuelve el byte obtenido.
+ z80_byte baseconf_read_cmos(void)
+ {
+@@ -780,9 +787,8 @@ z80_byte baseconf_read_cmos(void)
+     }
+ 
+     switch (indice) {
+-        /* Registro A: estado de actualización del RTC. Devolver 00H indica
+-           que la fecha y la hora se pueden leer sin esperar. */
+-        case 0x0a: return 0x00;
++        /* Control A selects the Gluk EEPROM bank. */
++        case 0x0a: return zxevo_nvram[indice];
+ 
+         /* Registro B: configuración del formato horario. El valor 02H
+            selecciona datos en BCD y formato de 24 horas. */
+@@ -816,9 +822,11 @@ z80_byte baseconf_read_cmos(void)
+         case 0x0d: return 0x80;
+     }
+ 
+-    /* El bit 7 del registro C cambia F0-FF a EEPROM normal. */
+-    if (indice<0xf0 || (zxevo_nvram[0x0c]&0x80))
++    if (indice<0xf0)
+         return zxevo_nvram[indice];
++
++    if (zxevo_nvram[0x0c]&0x80)
++        return gluk_eeprom[gluk_eeprom_address(indice)];
+ 
+     if (baseconf_cmos_extension_type==0)
+         return baseconf_version[indice&0x0f];
+@@ -841,10 +849,14 @@ void baseconf_write_cmos(z80_byte valor)
+ {
+     z80_byte indice=zxevo_last_port_dff7;
+ 
+-    if (indice>=0xf0 && !(zxevo_nvram[0x0c]&0x80)) {
+-        /* Las implementaciones antiguas aceptan la selección del tipo
+-            desde cualquiera de los aliases F0-FF. */
+-        baseconf_cmos_extension_type=valor;
++    if (indice>=0xf0) {
++        if (zxevo_nvram[0x0c]&0x80)
++            gluk_eeprom[gluk_eeprom_address(indice)]=valor;
++        else {
++            /* Las implementaciones antiguas aceptan la selección del tipo
++                desde cualquiera de los aliases F0-FF. */
++            baseconf_cmos_extension_type=valor;
++        }
+         return;
+     }
+ 
+diff --git a/src/operaciones.c b/src/operaciones.c
+--- a/src/operaciones.c
++++ b/src/operaciones.c
+@@ -7779,7 +7779,6 @@
+ 		if (puerto==0xbff7) {
+             if ((puerto_eff7&128) &&
+-                (zxevo_last_port_dff7==0x0c ||
+-                 (zxevo_last_port_dff7>=0xf0 && !(zxevo_nvram[0x0c]&0x80))))
++                (zxevo_last_port_dff7==0x0c || zxevo_last_port_dff7>=0xf0))
+                 return baseconf_read_cmos();
+             return zxevo_nvram[zxevo_last_port_dff7];
+         }
+@@ -9823,7 +9822,7 @@
+ 					if (puerto==0xbff7) {
+ 						//Si esta permitida la escritura
+ 						if (puerto_eff7&128) {
+-                            if (zxevo_last_port_dff7>=0xf0 && !(zxevo_nvram[0x0c]&0x80))
++                            if (zxevo_last_port_dff7>=0xf0)
+                                 baseconf_write_cmos(value);
+                             else zxevo_nvram[zxevo_last_port_dff7]=value;
+                         }

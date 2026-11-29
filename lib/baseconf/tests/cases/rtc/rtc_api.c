@@ -73,7 +73,25 @@ static void check_eeprom_contract(void) {
     ZX_ASSERT(zx_eeprom_read(end, 0, 0) == ZX_OK);
     ZX_ASSERT(zx_eeprom_write(end, 0, 0) == ZX_OK);
     zx_test_step_marker("eeprom_contract");
-    zx_test_step_skip("eeprom_pages", "ZEsarUX does not model the 4 KiB EEPROM page selector");
+}
+
+static void check_eeprom_pages(void) {
+    const uint16_t start = 0x01fu;
+    /* The first and last bytes use the same window index in different banks. */
+    const uint8_t pattern[17] = {0xa5, 0x12, 0x34, 0x56, 0x78, 0x9a, 0xbc, 0xde,
+                                 0xff, 0x13, 0x24, 0x35, 0x46, 0x57, 0x68, 0x79, 0x5a};
+    uint8_t backup[sizeof(pattern)], readback[sizeof(pattern)];
+    zx_rtc_control_c_t control;
+    zx_status_t status = zx_eeprom_read(start, backup, sizeof(backup));
+
+    ZX_ASSERT(status == ZX_OK);
+    if (status != ZX_OK) return;
+    ZX_ASSERT(zx_eeprom_write(start, pattern, sizeof(pattern)) == ZX_OK);
+    ZX_ASSERT(zx_eeprom_read(start, readback, sizeof(readback)) == ZX_OK &&
+              memcmp(pattern, readback, sizeof(pattern)) == 0);
+    ZX_ASSERT(zx_rtc_control_c_read(&control) == ZX_OK && !control.eeprom_window);
+    ZX_ASSERT(zx_eeprom_write(start, backup, sizeof(backup)) == ZX_OK);
+    zx_test_step_marker("eeprom_pages");
 }
 
 int main(void) {
@@ -82,6 +100,7 @@ int main(void) {
         check_nvram();
         check_eeprom_contract();
         check_avr();
+        check_eeprom_pages();
     }
     zx_test_finish();
     return 0;

@@ -1,0 +1,6 @@
+description = "TSConf RTC, AVR extension, EEPROM and PS/2 contract through ZEsarUX ports"
+# The TSConf model exposes these clock registers and modifier masks through NVRAM.
+emulator_args = ["--zxevo-nvram", "00", "580049001700042311260002", "--zxevo-nvram", "0D", "2105"]
+
+[emulator_steps.inject-a]
+keys = "a"
