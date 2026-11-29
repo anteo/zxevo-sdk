@@ -1,0 +1,41 @@
+From: Anton Argirov <anton.argirov@gmail.com>
+Date: Mon, 30 Nov 2026 04:58:15 +0700
+Subject: [PATCH] fix(zxevo): clear the PS/2 FIFO through Gluk Control C
+
+Writing Control C bit 0 commands the AVR to clear the keyboard log.
+Handle the command through the common Gluk writer and use that writer
+for TSConf as well. Keep the existing Num Lock readback separate from
+the command and update the Caps Lock and EEPROM window bits normally.
+
+---
+diff --git a/src/machines/baseconf.c b/src/machines/baseconf.c
+--- a/src/machines/baseconf.c
++++ b/src/machines/baseconf.c
+@@ -849,6 +849,13 @@ void baseconf_write_cmos(z80_byte valor)
+ {
+     z80_byte indice=zxevo_last_port_dff7;
+ 
++    if (indice==0x0c) {
++        /* D0 clears the log on write and reports Num Lock on read. */
++        if (valor&0x01) baseconf_ps2_clear_fifo();
++        zxevo_nvram[indice]=(zxevo_nvram[indice]&0x01) | (valor&0x82);
++        return;
++    }
++
+     if (indice>=0xf0) {
+         if (zxevo_nvram[0x0c]&0x80)
+             gluk_eeprom[gluk_eeprom_address(indice)]=valor;
+diff --git a/src/operaciones.c b/src/operaciones.c
+--- a/src/operaciones.c
++++ b/src/operaciones.c
+@@ -9822,8 +9822,5 @@ void out_port(z80_int puerto,z80_byte value)
+ 					if (puerto==0xbff7) {
+ 						//Si esta permitida la escritura
+-						if (puerto_eff7&128) {
+-                            if (zxevo_last_port_dff7>=0xf0)
+-                                baseconf_write_cmos(value);
+-                            else zxevo_nvram[zxevo_last_port_dff7]=value;
+-                        }
++						if (puerto_eff7&128)
++							baseconf_write_cmos(value);
+ 					}
