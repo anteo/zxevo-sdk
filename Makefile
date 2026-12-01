@@ -13,7 +13,7 @@ submodules:
 	git submodule update --init --recursive
 
 exx-submodule:
-	git submodule update --init --recursive -- upstream/exx
+	git submodule update --init --recursive -- exx
 
 baseconf-lib: $(SUBMODULE_DEPS)
 	$(MAKE) -C lib/baseconf all SKIP_SUBMODULES=1
@@ -42,7 +42,7 @@ examples-xnx: $(SUBMODULE_DEPS) appmake
 	$(MAKE) -C lib/tsconf/examples/xnx all SKIP_SUBMODULES=1
 
 emulator:
-	$(MAKE) -C zesarux $(if $(ROM),ROM="$(abspath $(ROM))") \
+	$(MAKE) -C tools/zesarux $(if $(ROM),ROM="$(abspath $(ROM))") \
 	  $(if $(ZESARUX_BUILD_DIR),ZESARUX_BUILD_DIR="$(abspath $(ZESARUX_BUILD_DIR))") \
 	  $(if $(ZESARUX_EXTRA_PATCH_DIR),ZESARUX_EXTRA_PATCH_DIR="$(abspath $(ZESARUX_EXTRA_PATCH_DIR))") \
 	  $(if $(ZESARUX_OVERLAY_DIR),ZESARUX_OVERLAY_DIR="$(abspath $(ZESARUX_OVERLAY_DIR))") \
@@ -73,9 +73,9 @@ clean:
 	$(MAKE) -C lib/tsconf/examples/xnx clean
 	$(MAKE) -C tools/appmake clean
 	$(MAKE) -C tools/mhmt clean
-	$(MAKE) -C zesarux clean $(if $(ZESARUX_BUILD_DIR),ZESARUX_BUILD_DIR="$(abspath $(ZESARUX_BUILD_DIR))")
+	$(MAKE) -C tools/zesarux clean $(if $(ZESARUX_BUILD_DIR),ZESARUX_BUILD_DIR="$(abspath $(ZESARUX_BUILD_DIR))")
 	rm -rf -- build tools/assets/build
-	find . \( -name .git -o -path ./upstream -o -name build -o -name out \) -prune -o \
+	find . \( -name .git -o -path ./exx -o -path ./zesarux -o -name build -o -name out \) -prune -o \
 	  -type d -name __pycache__ -prune -exec rm -rf -- {} +
 
 include tools/appmake/appmake.mk

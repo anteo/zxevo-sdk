@@ -1,11 +1,11 @@
 .DEFAULT_GOAL := all
 
-SDK_ROOT := $(abspath ..)
+SDK_ROOT := $(abspath ../..)
 PYTHON ?= python3
-ZESARUX_UPSTREAM ?= $(SDK_ROOT)/upstream/zesarux
+ZESARUX_UPSTREAM ?= $(SDK_ROOT)/zesarux
 ZESARUX_REV ?= HEAD
 ZESARUX_CONFIGURE_FLAGS ?= --disable-xwindows --disable-sdl
-ZESARUX_BUILD_DIR ?= $(CURDIR)/build
+ZESARUX_BUILD_DIR ?= $(SDK_ROOT)/build/zesarux
 SOURCE := $(ZESARUX_BUILD_DIR)/source
 
 PATCH_DIRS := patches/audio patches/video patches/zxevo patches/test-fixes patches/menu
@@ -22,8 +22,8 @@ ifneq ($(ROM),)
 	@test -f "$(ROM)" || { printf 'ROM file not found: %s\n' "$(ROM)" >&2; exit 1; }
 endif
 ifneq ($(SKIP_SUBMODULES),1)
-ifeq ($(abspath $(ZESARUX_UPSTREAM)),$(SDK_ROOT)/upstream/zesarux)
-	git -C "$(SDK_ROOT)" submodule update --init -- upstream/zesarux
+ifeq ($(abspath $(ZESARUX_UPSTREAM)),$(SDK_ROOT)/zesarux)
+	git -C "$(SDK_ROOT)" submodule update --init -- zesarux
 endif
 endif
 	$(PYTHON) "$(SDK_ROOT)/tools/upstream/prepare.py" \

@@ -37,7 +37,7 @@ export ZCCCFG="/path/to/z88dk/lib/config"
 make
 ```
 
-Make initializes the pinned EXX submodule in `upstream/exx`. The library build
+Make initializes the pinned EXX submodule in `exx/`. The library build
 translates `.exx` sources into z88dk assembly in the build directory and archives
 the resulting objects with the C and ASM objects.
 [EXX language guide](https://github.com/anteo/exx/blob/main/MANUAL.md)
@@ -48,15 +48,15 @@ Run `make examples` to build the BASIC 48 TAPs or `make test` to run the emulato
 
 ### Build ZEsarUX
 
-`make emulator` initializes the pinned [upstream ZEsarUX](upstream/zesarux), applies the active
-[patch series](zesarux/patches), and builds `zesarux/build/source/src/zesarux` with a native C
+`make emulator` initializes the pinned [upstream ZEsarUX](zesarux), applies the active
+[patch series](tools/zesarux/patches), and builds `build/zesarux/source/src/zesarux` with a native C
 compiler and Python 3. The SDK runners prefer this build when available. Use
 `ZESARUX=/path/to/zesarux` to select another executable.
 
 The build uses the upstream ROMs by default. Set `ROM=/path/to/ZXEVO.ROM` to use one ROM for both
 BaseConf and TSConf, `ZESARUX_BUILD_DIR` to select the build directory, and
 `ZESARUX_CONFIGURE_FLAGS` to pass options to `configure`. The experimental patches are kept in
-`zesarux/patches/experimental`.
+`tools/zesarux/patches/experimental`.
 
 `ZESARUX_EXTRA_PATCH_DIR` appends a patch series after the SDK patches. `ZESARUX_OVERLAY_DIR`
 supplies files to copy over the prepared source tree before configuring the build.

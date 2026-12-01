@@ -1,7 +1,7 @@
 # Translate EXX to z88dk assembly in the archive's own build directory.
 ZX_COMMON_EXX_RULES := $(lastword $(MAKEFILE_LIST))
 ZX_SDK_ROOT := $(abspath $(ZX_COMMON_ROOT)/../..)
-ZX_EXX_MK := $(ZX_SDK_ROOT)/upstream/exx/exx.mk
+ZX_EXX_MK := $(ZX_SDK_ROOT)/exx/exx.mk
 
 ifneq ($(wildcard $(ZX_EXX_MK)),)
 include $(ZX_EXX_MK)

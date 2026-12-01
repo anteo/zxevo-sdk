@@ -36,7 +36,7 @@ export ZCCCFG="/path/to/z88dk/lib/config"
 make
 ```
 
-Make сам инициализирует закреплённую версию EXX в `upstream/exx`. При сборке
+Make сам инициализирует закреплённую версию EXX в `exx/`. При сборке
 `.exx` переводится в ассемблер z88dk в каталоге сборки. Полученные объектные
 файлы попадают в библиотеку вместе с объектами из C и ASM.
 [Руководство по EXX](https://github.com/anteo/exx/blob/main/MANUAL.ru.md).
@@ -47,14 +47,14 @@ Make сам инициализирует закреплённую версию E
 
 ### Сборка ZEsarUX
 
-`make emulator` инициализирует закреплённый [upstream ZEsarUX](upstream/zesarux), применяет штатные
-[серии патчей](zesarux/patches) и собирает `zesarux/build/source/src/zesarux`. Для сборки нужны
+`make emulator` инициализирует закреплённый [upstream ZEsarUX](zesarux), применяет штатные
+[серии патчей](tools/zesarux/patches) и собирает `build/zesarux/source/src/zesarux`. Для сборки нужны
 компилятор C для хоста и Python 3. Раннеры SDK используют эту сборку, если она есть. Переменная
 `ZESARUX=/path/to/zesarux` задаёт путь к другому исполняемому файлу.
 
 По умолчанию сборка использует ROM из upstream. Переменная `ROM=/path/to/ZXEVO.ROM` задаёт общий ROM
 для BaseConf и TSConf. `ZESARUX_BUILD_DIR` задаёт каталог сборки, а `ZESARUX_CONFIGURE_FLAGS`
-передаёт параметры в `configure`. Экспериментальные патчи лежат в `zesarux/patches/experimental`.
+передаёт параметры в `configure`. Экспериментальные патчи лежат в `tools/zesarux/patches/experimental`.
 
 `ZESARUX_EXTRA_PATCH_DIR` добавляет серию после патчей SDK. `ZESARUX_OVERLAY_DIR` задаёт каталог с
 файлами, которые копируются поверх подготовленных исходников перед запуском `configure`.

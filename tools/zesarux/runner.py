@@ -25,7 +25,7 @@ def default_emulator():
     if os.environ.get("ZESARUX"):
         return os.environ["ZESARUX"]
     sdk = Path(__file__).resolve().parents[2]
-    local = sdk / "zesarux/build/source/src/zesarux"
+    local = sdk / "build/zesarux/source/src/zesarux"
     if local.is_file() and os.access(local, os.X_OK):
         return str(local)
     on_path = shutil.which("zesarux")
