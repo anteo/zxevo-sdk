@@ -1,45 +1,41 @@
 .DEFAULT_GOAL := all
 
-.PHONY: all submodules exx-submodule baseconf-lib tsconf-lib examples examples-all examples-baseconf examples-tsconf examples-evosdk examples-xnx emulator test test-appmake release clean
+.PHONY: all submodules baseconf-lib tsconf-lib examples examples-all examples-baseconf examples-tsconf examples-evosdk examples-xnx emulator test test-appmake release clean
 
 PYTHON ?= python3
 SUITE ?= all
 CASE ?=
-SUBMODULE_DEPS := $(if $(filter 1,$(SKIP_SUBMODULES)),,exx-submodule)
 
 all: baseconf-lib tsconf-lib
 
 submodules:
 	git submodule update --init --recursive
 
-exx-submodule:
-	git submodule update --init --recursive -- exx
+baseconf-lib:
+	$(MAKE) -C lib/baseconf all
 
-baseconf-lib: $(SUBMODULE_DEPS)
-	$(MAKE) -C lib/baseconf all SKIP_SUBMODULES=1
-
-tsconf-lib: $(SUBMODULE_DEPS)
-	$(MAKE) -C lib/tsconf all SKIP_SUBMODULES=1
+tsconf-lib:
+	$(MAKE) -C lib/tsconf all
 
 examples: examples-baseconf examples-tsconf
 
 # The three groups build the same TSConf archive. Finish each before starting the next.
 examples-all: examples
-	$(MAKE) examples-evosdk SKIP_SUBMODULES=1
-	$(MAKE) examples-xnx SKIP_SUBMODULES=1
+	$(MAKE) examples-evosdk
+	$(MAKE) examples-xnx
 
-examples-baseconf: $(SUBMODULE_DEPS) appmake
-	$(MAKE) -C lib/baseconf examples SKIP_SUBMODULES=1
+examples-baseconf: appmake
+	$(MAKE) -C lib/baseconf examples
 
-examples-tsconf: $(SUBMODULE_DEPS) appmake
-	$(MAKE) -C lib/tsconf examples SKIP_SUBMODULES=1
+examples-tsconf: appmake
+	$(MAKE) -C lib/tsconf examples
 
 # Asset recipes prepare Python dependencies automatically; z88dk-zx0 is required.
-examples-evosdk: $(SUBMODULE_DEPS) appmake
-	$(MAKE) -C lib/tsconf/examples/evosdk all SKIP_SUBMODULES=1
+examples-evosdk: appmake
+	$(MAKE) -C lib/tsconf/examples/evosdk all
 
-examples-xnx: $(SUBMODULE_DEPS) appmake
-	$(MAKE) -C lib/tsconf/examples/xnx all SKIP_SUBMODULES=1
+examples-xnx: appmake
+	$(MAKE) -C lib/tsconf/examples/xnx all
 
 emulator:
 	$(MAKE) -C tools/zesarux $(if $(ROM),ROM="$(abspath $(ROM))") \
@@ -51,7 +47,7 @@ emulator:
 test: export ZX_TEST_SUITE := $(strip $(SUITE))
 test: export ZX_TEST_CASE := $(strip $(CASE))
 test: export ZX_TEST_JOBS := $(strip $(JOBS))
-test: $(SUBMODULE_DEPS)
+test:
 	@$(PYTHON) tools/test_runner/runner.py "$$ZX_TEST_SUITE" check \
 		$(if $(strip $(JOBS)),--jobs "$$ZX_TEST_JOBS") \
 		$(if $(strip $(CASE)),--case "$$ZX_TEST_CASE") \
@@ -75,7 +71,7 @@ clean:
 	$(MAKE) -C tools/mhmt clean
 	$(MAKE) -C tools/zesarux clean $(if $(ZESARUX_BUILD_DIR),ZESARUX_BUILD_DIR="$(abspath $(ZESARUX_BUILD_DIR))")
 	rm -rf -- build tools/assets/build
-	find . \( -name .git -o -path ./exx -o -path ./zesarux -o -name build -o -name out \) -prune -o \
+	find . \( -name .git -o -path ./zesarux -o -name build -o -name out \) -prune -o \
 	  -type d -name __pycache__ -prune -exec rm -rf -- {} +
 
 include tools/appmake/appmake.mk

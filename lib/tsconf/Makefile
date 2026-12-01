@@ -31,11 +31,9 @@ VIDEO_ASMFLAGS := $(addprefix -D,$(VIDEO_DEFINES)) \
 
 ASM_SOURCES := $(sort $(wildcard src/*/z80/*.asm))
 C_SOURCES := $(sort $(wildcard src/*/c/*.c))
-EXX_SOURCES := $(sort $(wildcard src/*/z80/*.exx))
-SOURCES := $(ASM_SOURCES) $(C_SOURCES) $(EXX_SOURCES)
-EXX_OBJECTS := $(patsubst src/%.exx,$(BUILD)/%.o,$(EXX_SOURCES))
+SOURCES := $(ASM_SOURCES) $(C_SOURCES)
 OBJECTS := $(patsubst src/%.asm,$(BUILD)/%.o,$(ASM_SOURCES)) \
-	$(patsubst src/%.c,$(BUILD)/%.o,$(C_SOURCES)) $(EXX_OBJECTS)
+	$(patsubst src/%.c,$(BUILD)/%.o,$(C_SOURCES))
 COMMON_ASM := $(sort $(wildcard ../common/src/*/z80/*.asm))
 COMMON_C := $(sort $(wildcard ../common/src/*/c/*.c))
 COMMON_OBJECTS := $(patsubst ../common/src/%.asm,$(BUILD)/common/%.o,$(COMMON_ASM)) \
@@ -48,7 +46,6 @@ COMMON_C_HEADERS := $(wildcard $(ZX_COMMON_ROOT)/include/zx/*.h $(ZX_COMMON_ROOT
 COMMON_CFLAGS := +z80 $(TSCONF_ABI_FLAGS) -I$(ZX_COMMON_ROOT)/include
 CFLAGS := $(COMMON_CFLAGS) -D__TSCONF -I$(TSCONF_INCLUDE)
 HEADERS := $(wildcard include/*.h include/tsconf/*.h src/*/*.h) $(COMMON_C_HEADERS)
-include $(ZX_COMMON_ROOT)/exx.mk
 
 .PHONY: all test clean FORCE
 all: $(BUILD)/tsconf.lib $(BUILD)/tsconf.cfg
@@ -64,7 +61,7 @@ $(BUILD)/tsconf.cfg: config/tsconf.cfg $(ZX_COMMON_ROOT)/config/basic48.cfg Make
 
 $(BUILD)/sources: FORCE
 	@mkdir -p $(dir $@)
-	@printf '%s\n' $(SOURCES) $(COMMON_ASM) $(COMMON_C) $(COMMON_EXX) > $@.tmp
+	@printf '%s\n' $(SOURCES) $(COMMON_ASM) $(COMMON_C) > $@.tmp
 	@cmp -s $@.tmp $@ || mv $@.tmp $@
 	@rm -f $@.tmp
 
@@ -77,12 +74,6 @@ $(BUILD)/compile-flags: FORCE
 $(BUILD)/%.o: src/%.asm Makefile $(BUILD)/compile-flags $(TSCONF_ASM_HEADERS) $(COMMON_ASM_HEADERS)
 	@mkdir -p $(dir $@)
 	$(Z80ASM) -mz80 -I$(TSCONF_ASM_INCLUDE) -I$(COMMON_ASM_INCLUDE) $(VIDEO_ASMFLAGS) -o=$@ $<
-
-ifneq ($(EXX_OBJECTS),)
-$(EXX_OBJECTS): $(BUILD)/%.o: $(BUILD)/exx/%.asm Makefile $(BUILD)/compile-flags $(TSCONF_ASM_HEADERS) $(COMMON_ASM_HEADERS)
-	@mkdir -p $(dir $@)
-	$(Z80ASM) -mz80 -I$(TSCONF_ASM_INCLUDE) -I$(COMMON_ASM_INCLUDE) $(VIDEO_ASMFLAGS) -o=$@ $<
-endif
 
 $(BUILD)/%.o: src/%.c Makefile $(BUILD)/compile-flags $(HEADERS)
 	@mkdir -p $(dir $@)

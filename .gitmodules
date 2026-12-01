@@ -1,6 +1,3 @@
-[submodule "exx"]
-	path = exx
-	url = https://github.com/anteo/exx.git
 [submodule "zesarux"]
 	path = zesarux
 	url = https://github.com/chernandezba/zesarux.git
