@@ -10,7 +10,7 @@ static volatile uint8_t *const screen = (volatile uint8_t *)SCREEN_BASE;
 extern const uint8_t font_8x8_zx_system[96][8];
 
 static void check_zx(void) {
-    const uint8_t *narrow_a = zx_font5_data['A' - 32];
+    const uint8_t *narrow_a = zx_font6_data['A' - 32];
     uint8_t row;
 
     ts_map_ram_page(ZX_WINDOW_3, 0x60);
@@ -44,7 +44,7 @@ static void check_zx(void) {
     ZX_ASSERT(screen[0] == 0 && screen[0x17ff] == 0 && screen[0x1800] == 0x42 &&
               screen[0x1aff] == 0x42 && screen[0x1b00] == 0x69);
 
-    ZX_ASSERT(zx_console_set_font(&zx_font5) == ZX_OK);
+    ZX_ASSERT(zx_console_set_font(&zx_font6) == ZX_OK);
     ZX_ASSERT(zx_console_gotoxy(1, 1) == ZX_OK);
     ts_console_set_attribute(0x47);
     zx_console_putc('A');

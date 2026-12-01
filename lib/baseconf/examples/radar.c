@@ -23,7 +23,7 @@ int main(void) {
     zx_set_colors(COLOR_BLACK, COLOR_GREEN | COLOR_BRIGHT, COLOR_BLACK);
     status = zx_console_clear();
     if (status != ZX_OK) return status;
-    status = zx_console_set_font(&zx_font5);
+    status = zx_console_set_font(&zx_font6);
     if (status != ZX_OK) return status;
     status = zx_console_draw(2, 1, "NORTH COAST / RADAR WATCH");
     if (status != ZX_OK) return status;

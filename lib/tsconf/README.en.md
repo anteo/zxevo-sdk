@@ -196,7 +196,7 @@ packed modes the library borrows W3 during drawing.
 Native text stores 128 character bytes and 128 attribute bytes per row. Map the font page
 `page ^ 1`, where `page` is the text buffer's base, and call `ts_console_load_text_font` to install
 the default ASCII glyphs. Then map and select the text page. The console takes its grid size from
-the selected surface's raster. In ZX and packed modes, pass `&zx_font8`, `&zx_font5` or a custom
+the selected surface's raster. In ZX and packed modes, pass `&zx_font8`, `&zx_font6` or a custom
 descriptor to `zx_console_set_font`. Use `zx_set_ink` and `zx_set_paper` to set the console colors.
 These values persist across draw-surface changes. The console uses canvas coordinates starting at
 the origin.

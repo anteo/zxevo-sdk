@@ -16,8 +16,8 @@ unshifted indices, with `COLOR_BRIGHT` available for bright palette indices. `zx
 sets a 16-color border through the linked platform library. TSConf uses its default ZX palette bank
 F. [Colors](include/zx/color.h)
 
-Both libraries expose the built-in bitmap fonts as `zx_font8` and `zx_font5`. `zx/font.h` also
-defines the descriptor and exposes the narrow glyph table as `zx_font5_data`.
+Both libraries expose the built-in bitmap fonts as `zx_font8` and `zx_font6`. `zx/font.h` also
+defines the descriptor and exposes the narrow glyph table as `zx_font6_data`.
 
 The SDK CRT calls `zx_init()` before `main()` and `zx_shutdown()` on exit. To manage both calls
 explicitly, build with `-pragma-define:CRT_ENABLE_ZX_LIFECYCLE=0`. Use `zx_set_draw_buffer()` to

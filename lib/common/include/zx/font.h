@@ -14,12 +14,12 @@ typedef void (*zx_font_draw_fn)(uint16_t x, uint16_t y, const zx_font_t *font, u
                                 uint8_t ink, uint8_t paper, zx_text_bg_t background);
 
 /* Narrow 6x8 glyphs for CP866 codes 32..255. */
-extern const uint8_t zx_font5_data[224][8];
+extern const uint8_t zx_font6_data[224][8];
 
 /* Built-in bitmap fonts. The 8x8 font advances eight pixels, and
- * zx_font5 draws and advances six pixels. */
+ * zx_font6 draws and advances six pixels. */
 extern const zx_font_t zx_font8;
-extern const zx_font_t zx_font5;
+extern const zx_font_t zx_font6;
 
 /* Accept codes 32..255. Table-based renderers require 224 eight-byte glyphs. */
 #define ZX_FONT_EXTENDED 0x01u

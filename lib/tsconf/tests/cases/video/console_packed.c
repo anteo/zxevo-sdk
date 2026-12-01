@@ -8,14 +8,14 @@ static volatile uint8_t *const screen = (volatile uint8_t *)SCREEN_BASE;
 extern const uint8_t font_8x8_zx_system[96][8];
 
 static void check_packed16(void) {
-    const uint8_t *glyph = zx_font5_data[0xc0 - 32];
+    const uint8_t *glyph = zx_font6_data[0xc0 - 32];
     zx_console_size_t grid;
     uint8_t row, x;
 
     ts_map_ram_page(ZX_WINDOW_3, 0x7e);
     screen[0] = 0x69;
     ZX_ASSERT(zx_set_draw_buffer(TS_VIDEO_16C_320X200, 0x50, NULL) == ZX_OK);
-    ZX_ASSERT(zx_console_set_font(&zx_font5) == ZX_OK && zx_console_get_font() == &zx_font5);
+    ZX_ASSERT(zx_console_set_font(&zx_font6) == ZX_OK && zx_console_get_font() == &zx_font6);
     ZX_ASSERT(zx_console_get_size(&grid) == ZX_OK && grid.columns == 53 && grid.rows == 25);
     zx_set_ink(0xfa);
     zx_set_paper(0xf3);

@@ -1,6 +1,6 @@
-        MODULE zx__draw_font5_rows
+        MODULE zx__draw_font6_rows
 SECTION code_clib
-PUBLIC zx__draw_font5_rows
+PUBLIC zx__draw_font6_rows
 
 ; Register ABI: HL = glyph, DE = first bitmap byte, A = shift 0/2/4/6.
 ; Draw eight opaque 6-pixel rows, preserving neighbours and IX/IY.
@@ -20,7 +20,7 @@ PUBLIC zx__draw_font5_rows
 ; Only the active mapped bitmap page is touched; attributes belong to caller.
 ; AF/BC/DE/HL clobbered; IX/IY preserved. A spill byte is accessed only for
 ; shifts 4/6. Each mask selects glyph bits to replace in the destination.
-zx__draw_font5_rows:
+zx__draw_font6_rows:
         ex de,hl                     ; DE=glyph, HL=bitmap for masked writes
         ld b,8
         or a

@@ -49,7 +49,7 @@ def main():
     parser.add_argument("--port", type=int, default=10111)
     args = parser.parse_args()
 
-    symbol_names = ["font5_bench_start", "font5_bench_done"]
+    symbol_names = ["font6_bench_start", "font6_bench_done"]
     if args.mode != 4:
         symbol_names.extend(("font8_bench_start", "font8_bench_done"))
     symbols = {name: map_symbol(args.map, name) for name in symbol_names}
@@ -73,16 +73,16 @@ def main():
         remote.command("set-ui-io-ports " + keyboard_matrix(KEYS["enter"]))
         remote.run_cycles(50_000)
         remote.command("set-ui-io-ports " + keyboard_matrix([]))
-        start5 = symbols["font5_bench_start"]
+        start6 = symbols["font6_bench_start"]
         pc = register_pc(remote)
-        if pc != start5:
+        if pc != start6:
             raise RuntimeError(
-                f"TAP load did not stop at the font5 benchmark entry: "
-                f"expected ${start5:04X}, got ${pc:04X}; "
+                f"TAP load did not stop at the font6 benchmark entry: "
+                f"expected ${start6:04X}, got ${pc:04X}; "
                 f"registers={remote.command('get-registers')!r}")
 
         measurements = {}
-        stages = ((1, "font5"),) if args.mode == 4 else ((1, "font5"), (3, "font8"))
+        stages = ((1, "font6"),) if args.mode == 4 else ((1, "font6"), (3, "font8"))
         for index, prefix in stages:
             start = symbols[f"{prefix}_bench_start"]
             done = symbols[f"{prefix}_bench_done"]

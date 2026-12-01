@@ -86,8 +86,8 @@ static void check_packed_transparency(void) {
         }
     }
 
-    glyph = zx_font5_data['A' - 32];
-    ZX_ASSERT(zx_console_set_font(&zx_font5) == ZX_OK);
+    glyph = zx_font6_data['A' - 32];
+    ZX_ASSERT(zx_console_set_font(&zx_font6) == ZX_OK);
     zx_set_paper(3);
     ZX_ASSERT(zx_console_clear() == ZX_OK);
     zx_set_paper(5);

@@ -7,10 +7,10 @@
 #define BENCH_MODE 0
 #endif
 
-void font5_bench_start(void) {
+void font6_bench_start(void) {
     __asm nop __endasm;
 }
-void font5_bench_done(void) {
+void font6_bench_done(void) {
     __asm nop __endasm;
 }
 #if BENCH_MODE != 4
@@ -45,11 +45,11 @@ int main(void) {
     if (zx_set_video_mode(ZX_VIDEO_ZX_256) != ZX_OK || zx_display_page(5) != ZX_OK) return 2;
     if (zx_set_draw_buffer(ZX_VIDEO_ZX_256, 5, ZX_WINDOW_1) != ZX_OK) return 4;
 #endif
-    if (zx_console_set_font(&zx_font5) != ZX_OK) return 5;
+    if (zx_console_set_font(&zx_font6) != ZX_OK) return 5;
     if (bc__video_begin() != ZX_OK) return 6;
-    font5_bench_start();
-    draw_repeated(&zx_font5);
-    font5_bench_done();
+    font6_bench_start();
+    draw_repeated(&zx_font6);
+    font6_bench_done();
 #if BENCH_MODE != 4
     (void)bc__video_end();
     if (zx_console_set_font(&zx_font8) != ZX_OK) return 7;

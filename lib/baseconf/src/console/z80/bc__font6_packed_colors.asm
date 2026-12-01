@@ -1,7 +1,7 @@
 IFDEF BASECONF_VIDEO_TEXT_PACKED
-        MODULE bc__font5_packed_colors
+        MODULE bc__font6_packed_colors
 SECTION code_clib
-PUBLIC bc__font5_packed_colors
+PUBLIC bc__font6_packed_colors
 
 ; Build all four opaque pixel pairs for a Pentagon or ATM320 narrow glyph.
 ;
@@ -11,7 +11,7 @@ PUBLIC bc__font5_packed_colors
 ;
 ; IX addresses the font callback frame (ink +11, paper +12). Return B=PP,
 ; C=II, H=IP and L=PI, with the left pixel named first. Clobber AF/DE.
-bc__font5_packed_colors:
+bc__font6_packed_colors:
         ld a,(ix+11)
         call @both_fields
         ld c,a

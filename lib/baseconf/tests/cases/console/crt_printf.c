@@ -82,7 +82,7 @@ static void draw_text_case(bc_video_mode_t mode, const char *tag) {
 }
 
 static void check_font_ioctl(void) {
-    const uint8_t *glyphs = zx_font5.glyphs;
+    const uint8_t *glyphs = zx_font6.glyphs;
     uint16_t caps = 0xffff;
 
     ZX_ASSERT(console_ioctl(IOCTL_GENCON_SET_FONT32, &glyphs) == -1);
@@ -97,9 +97,9 @@ int main(void) {
         return 0;
     }
     check_font_ioctl();
-    draw_graphics_case(BC_VIDEO_ZX_256, &zx_font5, "zx256_font5");
-    draw_graphics_case(BC_VIDEO_ATM_640, &zx_font5, "atm640_font5");
-    draw_graphics_case(BC_VIDEO_ATM_320, &zx_font5, "atm320_font5");
+    draw_graphics_case(BC_VIDEO_ZX_256, &zx_font6, "zx256_font6");
+    draw_graphics_case(BC_VIDEO_ATM_640, &zx_font6, "atm640_font6");
+    draw_graphics_case(BC_VIDEO_ATM_320, &zx_font6, "atm320_font6");
     draw_text_case(BC_VIDEO_ATM_TEXT_80, "atm_text80");
     draw_text_case(BC_VIDEO_EVO_TEXT_80, "evo_text80");
     zx_test_finish();

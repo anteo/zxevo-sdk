@@ -1,16 +1,16 @@
 IFDEF BASECONF_VIDEO_TEXT_ZX_MULTICOLOR
-defc BC_FONT5_PIXELS = 1
+defc BC_FONT6_PIXELS = 1
 ELSE
 IFDEF BASECONF_VIDEO_TEXT_PACKED
-defc BC_FONT5_PIXELS = 1
+defc BC_FONT6_PIXELS = 1
 ENDIF
 ENDIF
-IFDEF BC_FONT5_PIXELS
-        MODULE bc__font5_draw_pixels
+IFDEF BC_FONT6_PIXELS
+        MODULE bc__font6_draw_pixels
 
 SECTION code_clib
-PUBLIC bc__font5_draw_pixels
-EXTERN bc__font5_draw_return
+PUBLIC bc__font6_draw_pixels
+EXTERN bc__font6_draw_return
 EXTERN bc__video_pixel_regs
 
 ; Shared multicolor/Pentagon/ATM320 fallback. Tail entry with IX anchored at
@@ -32,7 +32,7 @@ EXTERN bc__video_pixel_regs
 ; Requires the dispatcher context, an active lease and an in-bounds glyph.
 ; AF/BC/DE/HL volatile. Pass the pixel arguments in registers. Save the
 ; computed X briefly while computing Y.
-bc__font5_draw_pixels:
+bc__font6_draw_pixels:
         push hl
         dec sp
         ld a,(ix-4)
@@ -83,5 +83,5 @@ bc__font5_draw_pixels:
         jr nz,@column
         dec (ix-8)
         jr nz,@row
-        jp bc__font5_draw_return
+        jp bc__font6_draw_return
 ENDIF

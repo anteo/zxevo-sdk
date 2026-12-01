@@ -48,7 +48,7 @@ static void check_text(void) {
     ZX_ASSERT(zx_console_set_text_bg(ZX_TEXT_OPAQUE) == ZX_OK);
     ZX_ASSERT(screen[0x203] == 'T' && screen[0x283] == 0x1e);
 
-    ZX_ASSERT(zx_console_set_font(&zx_font5) == ZX_UNSUPPORTED);
+    ZX_ASSERT(zx_console_set_font(&zx_font6) == ZX_UNSUPPORTED);
     ZX_ASSERT(zx_console_clear() == ZX_OK);
     ZX_ASSERT(screen[0] == ' ' && screen[0x1d4f] == ' ' && screen[0x80] == 0x1e &&
               screen[0x1dcf] == 0x1e && screen[0x1d50] == 0 && screen[0x1dd0] == 0);

@@ -9,7 +9,7 @@ static void draw_samples(void) {
         zx_set_ink((row & 1) ? 1 : 9);
         zx_draw_hline(0, 255, row);
     }
-    ZX_ASSERT(zx_console_set_font(&zx_font5) == ZX_OK);
+    ZX_ASSERT(zx_console_set_font(&zx_font6) == ZX_OK);
     zx_set_ink(14);
     zx_set_paper(2);
     ZX_ASSERT(zx_console_draw_op(0, 0, "OPAQUE", ZX_TEXT_OPAQUE) == ZX_OK);

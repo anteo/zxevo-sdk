@@ -1,16 +1,16 @@
-        MODULE bc__font5_draw_zx
+        MODULE bc__font6_draw_zx
 IFDEF BASECONF_VIDEO_TEXT_ZX_BITMAP
 EXTERN _bc_video_page0_base
-EXTERN bc__font5_bitmap_masks
-EXTERN bc__font5_draw_return
+EXTERN bc__font6_bitmap_masks
+EXTERN bc__font6_draw_return
 EXTERN zx__attribute_address
 EXTERN zx__bitmap_offset
-EXTERN zx__draw_font5_cell
+EXTERN zx__draw_font6_cell
 EXTERN zx__encode_attribute
 EXTERN zx__font_overlay_rows
-INCLUDE "console/font5_bitmap.inc"
+INCLUDE "console/font6_bitmap.inc"
 SECTION code_clib
-PUBLIC bc__font5_draw_zx
+PUBLIC bc__font6_draw_zx
 
 ; Tail entry from the dispatcher: IX is the callback frame, SP=IX-5,
 ; glyph/width/height/background are initialized. Preserve IX/IY on final return.
@@ -32,7 +32,7 @@ PUBLIC bc__font5_draw_zx
 ; Below IX-5 are the attribute/shift and span/glyph-mask words. Only the
 ; generic loop pushes the keep masks and saves the initial bitmap address
 ; for the attribute pass. It consumes HEIGHT as its row counter.
-bc__font5_draw_zx:
+bc__font6_draw_zx:
         ld e,(ix+11)
         ld d,(ix+12)
         call zx__encode_attribute
@@ -41,7 +41,7 @@ bc__font5_draw_zx:
         and 7
         ld c,a
         push bc                      ; attribute, shift
-        add a,(ix+BC_FONT5_WIDTH)
+        add a,(ix+BC_FONT6_WIDTH)
         ld b,a
         push bc                      ; span, space for the unshifted mask
         ld de,(_bc_video_page0_base) ; D is the aligned window high byte
@@ -54,33 +54,33 @@ bc__font5_draw_zx:
         ld c,(ix+6)
         call zx__bitmap_offset
 
-        ld a,(ix+BC_FONT5_WIDTH)
+        ld a,(ix+BC_FONT6_WIDTH)
         cp 6
         jr nz,@generic
-        ld a,(ix+BC_FONT5_HEIGHT)
+        ld a,(ix+BC_FONT6_HEIGHT)
         cp 8
         jr nz,@generic
-        bit 0,(ix+BC_FONT5_BACKGROUND)
+        bit 0,(ix+BC_FONT6_BACKGROUND)
         jr nz,@generic
-        ld a,(ix+BC_FONT5_SHIFT)
+        ld a,(ix+BC_FONT6_SHIFT)
         and 1
         jr nz,@generic
         ld a,(ix+6)
         and 7
         jr nz,@generic
         ex de,hl
-        ld l,(ix+BC_FONT5_SOURCE)
-        ld h,(ix+BC_FONT5_SOURCE+1)
-        ld a,(ix+BC_FONT5_SHIFT)
-        ld c,(ix+BC_FONT5_ATTRIBUTE)
-        call zx__draw_font5_cell
-        jp bc__font5_draw_return
+        ld l,(ix+BC_FONT6_SOURCE)
+        ld h,(ix+BC_FONT6_SOURCE+1)
+        ld a,(ix+BC_FONT6_SHIFT)
+        ld c,(ix+BC_FONT6_ATTRIBUTE)
+        call zx__draw_font6_cell
+        jp bc__font6_draw_return
 @generic:
         push hl
-        call bc__font5_bitmap_masks
+        call bc__font6_bitmap_masks
         pop hl
-        ld (ix+BC_FONT5_GLYPH_MASK),a
-        bit 0,(ix+BC_FONT5_BACKGROUND)
+        ld (ix+BC_FONT6_GLYPH_MASK),a
+        bit 0,(ix+BC_FONT6_BACKGROUND)
         jr nz,@overlay
         ld a,b
         cpl
@@ -90,32 +90,32 @@ bc__font5_draw_zx:
         ld c,a
         jr @raster
 @overlay:
-        ld a,(ix+BC_FONT5_HEIGHT)
+        ld a,(ix+BC_FONT6_HEIGHT)
         cp 8
         jr nz,@overlay_masks
         ld a,(ix+6)
         and 7
         jr nz,@overlay_masks
         ex de,hl
-        ld l,(ix+BC_FONT5_SOURCE)
-        ld h,(ix+BC_FONT5_SOURCE+1)
-        ld a,(ix+BC_FONT5_SHIFT)
-        ld c,(ix+BC_FONT5_GLYPH_MASK)
+        ld l,(ix+BC_FONT6_SOURCE)
+        ld h,(ix+BC_FONT6_SOURCE+1)
+        ld a,(ix+BC_FONT6_SHIFT)
+        ld c,(ix+BC_FONT6_GLYPH_MASK)
         call zx__font_overlay_rows
-        jp bc__font5_draw_return
+        jp bc__font6_draw_return
 @overlay_masks:
         ld bc,0ffffh
 @raster:
         push bc                      ; persistent keep masks for the generic loop
         push hl
-        ld e,(ix+BC_FONT5_SOURCE)
-        ld d,(ix+BC_FONT5_SOURCE+1)
+        ld e,(ix+BC_FONT6_SOURCE)
+        ld d,(ix+BC_FONT6_SOURCE+1)
 @row:
         ld a,(de)
         inc de
-        and (ix+BC_FONT5_GLYPH_MASK)
+        and (ix+BC_FONT6_GLYPH_MASK)
         ld c,0
-        ld b,(ix+BC_FONT5_SHIFT)
+        ld b,(ix+BC_FONT6_SHIFT)
         inc b
         jr @shift_test
 @shift_pixels:
@@ -125,35 +125,35 @@ bc__font5_draw_zx:
         djnz @shift_pixels
         ld b,a
         ld a,(hl)
-        and (ix+BC_FONT5_KEEP_FIRST)
+        and (ix+BC_FONT6_KEEP_FIRST)
         or b
         ld (hl),a
-        ld a,(ix+BC_FONT5_SPAN)
+        ld a,(ix+BC_FONT6_SPAN)
         cp 9
         jr c,@row_done
         inc hl                       ; consecutive ZX bytes on this scanline
         ld a,(hl)
-        and (ix+BC_FONT5_KEEP_SECOND)
+        and (ix+BC_FONT6_KEEP_SECOND)
         or c
         ld (hl),a
         dec hl
 @row_done:
         call @next_row
-        dec (ix+BC_FONT5_HEIGHT)
+        dec (ix+BC_FONT6_HEIGHT)
         jr nz,@row
         pop hl
-        bit 0,(ix+BC_FONT5_BACKGROUND)
-        jp nz,bc__font5_draw_return
+        bit 0,(ix+BC_FONT6_BACKGROUND)
+        jp nz,bc__font6_draw_return
         call zx__attribute_address
         ex de,hl
-        ld a,(ix+BC_FONT5_SPAN)
+        ld a,(ix+BC_FONT6_SPAN)
         cp 9
-        ld a,(ix+BC_FONT5_ATTRIBUTE)
+        ld a,(ix+BC_FONT6_ATTRIBUTE)
         ld (hl),a
-        jp c,bc__font5_draw_return
+        jp c,bc__font6_draw_return
         inc hl
         ld (hl),a
-        jp bc__font5_draw_return
+        jp bc__font6_draw_return
 
 @next_row:
         inc h

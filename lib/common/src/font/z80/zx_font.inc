@@ -18,7 +18,7 @@ defc ZX_FONT_EXTENDED = 1 << ZX_FONT_EXTENDED_BIT
         defw renderer
         ENDM
 
-        MACRO ZX_FONT5_DESCRIPTOR glyph_table, renderer, flags
+        MACRO ZX_FONT6_DESCRIPTOR glyph_table, renderer, flags
         defw glyph_table
         defb 6,8,6,flags+ZX_FONT_EXTENDED
         defw renderer

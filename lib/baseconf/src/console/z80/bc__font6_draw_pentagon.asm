@@ -1,12 +1,12 @@
 IFDEF BASECONF_VIDEO_TEXT_PENTAGON_256
-        MODULE bc__font5_draw_pentagon
-INCLUDE "console/font5_bitmap.inc"
+        MODULE bc__font6_draw_pentagon
+INCLUDE "console/font6_bitmap.inc"
 
 SECTION code_clib
-PUBLIC bc__font5_draw_pentagon
-EXTERN bc__font5_draw_pixels
-EXTERN bc__font5_draw_return
-EXTERN bc__font5_packed_colors
+PUBLIC bc__font6_draw_pentagon
+EXTERN bc__font6_draw_pixels
+EXTERN bc__font6_draw_return
+EXTERN bc__font6_packed_colors
 EXTERN zx__bitmap_offset
 EXTERN _bc_video_page0_base
 EXTERN _bc_video_page1_base
@@ -30,28 +30,28 @@ EXTERN _bc_video_operation_depth
 ; lies below them, followed by one word holding the middle destination.
 ; HL/DE hold the first/last destination, IY advances through glyph bytes.
 ; AF/BC/DE/HL volatile, IX/IY restored on return. No page selection changes.
-bc__font5_draw_pentagon:
+bc__font6_draw_pentagon:
         ld a,(_bc_video_operation_depth)
         or a
-        jp z,bc__font5_draw_return
-        ld a,(ix+BC_FONT5_WIDTH)
+        jp z,bc__font6_draw_return
+        ld a,(ix+BC_FONT6_WIDTH)
         cp 6
-        jp nz,bc__font5_draw_pixels
-        ld a,(ix+BC_FONT5_HEIGHT)
+        jp nz,bc__font6_draw_pixels
+        ld a,(ix+BC_FONT6_HEIGHT)
         cp 8
-        jp nz,bc__font5_draw_pixels
+        jp nz,bc__font6_draw_pixels
         bit 0,(ix+4)
-        jp nz,bc__font5_draw_pixels
+        jp nz,bc__font6_draw_pixels
         ld a,(ix+6)
         and 7
-        jp nz,bc__font5_draw_pixels
+        jp nz,bc__font6_draw_pixels
 
-        call bc__font5_packed_colors
+        call bc__font6_packed_colors
         push bc
         push hl
         push iy
-        ld l,(ix+BC_FONT5_SOURCE)
-        ld h,(ix+BC_FONT5_SOURCE+1)
+        ld l,(ix+BC_FONT6_SOURCE)
+        ld h,(ix+BC_FONT6_SOURCE+1)
         push hl
         pop iy
 
@@ -104,11 +104,11 @@ bc__font5_draw_pentagon:
         push de                      ; EX (SP),HL alternates first and middle
         ld d,b
         ld e,c                       ; DE = last pair
-        ld b,(ix+BC_FONT5_INK_INK)
+        ld b,(ix+BC_FONT6_INK_INK)
 @row:
         ld c,(iy+0)
         inc iy
-        bit 0,(ix+BC_FONT5_BACKGROUND)
+        bit 0,(ix+BC_FONT6_BACKGROUND)
         jr nz,@overlay
         call @opaque_pair
         ld (hl),a
@@ -143,22 +143,22 @@ bc__font5_draw_pentagon:
         jr nz,@row
         pop hl
         pop iy
-        jp bc__font5_draw_return
+        jp bc__font6_draw_return
 
 ; Consume two high bits of C. Return the opaque pair in A.
 @opaque_pair:
         sla c
         jr c,@left_ink
         sla c
-        ld a,(ix+BC_FONT5_PAPER_PAPER)
+        ld a,(ix+BC_FONT6_PAPER_PAPER)
         ret nc
-        ld a,(ix+BC_FONT5_PAPER_INK)
+        ld a,(ix+BC_FONT6_PAPER_INK)
         ret
 @left_ink:
         sla c
         ld a,b
         ret c
-        ld a,(ix+BC_FONT5_INK_PAPER)
+        ld a,(ix+BC_FONT6_INK_PAPER)
         ret
 
 ; Consume two high bits of C. Skip 00, store ink for 11, and blend only

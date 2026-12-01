@@ -59,10 +59,10 @@ static zx_status_t paint_harbour(void) {
     status = zx_graphics_end();
     if (status != ZX_OK) return status;
     zx_set_ink(LIGHT);
-    status = zx_console_set_font(&zx_font5);
+    status = zx_console_set_font(&zx_font6);
     if (status != ZX_OK) return status;
 
-    zx_console_set_font(&zx_font5);
+    zx_console_set_font(&zx_font6);
     return zx_console_draw_op(2, 1, "HARBOUR / LAST LIGHT", ZX_TEXT_TRANSPARENT);
 }
 

@@ -33,7 +33,7 @@ static zx_status_t draw_station(void) {
     zx_set_colors(COLOR_BLACK, COLOR_WHITE | COLOR_BRIGHT, SKY);
     status = zx_console_clear();
     if (status != ZX_OK) return status;
-    status = zx_console_set_font(&zx_font5);
+    status = zx_console_set_font(&zx_font6);
     if (status != ZX_OK) return status;
     status = zx_console_draw_op(2, 1, "NIGHT LOCAL / PLATFORM 1", ZX_TEXT_TRANSPARENT);
     if (status != ZX_OK) return status;

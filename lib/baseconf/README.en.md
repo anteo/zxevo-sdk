@@ -256,7 +256,7 @@ into W1 and keep the routine in writable RAM.
 ### Text, fonts and palettes
 
 The console provides cursor-based text in graphics modes and in 80×25 hardware text modes. In
-graphics modes, pass `&zx_font8`, `&zx_font5` or a custom descriptor to `zx_console_set_font()`. The
+graphics modes, pass `&zx_font8`, `&zx_font6` or a custom descriptor to `zx_console_set_font()`. The
 z88dk raw font-pointer IOCTL reports unsupported. `zx_console_printf()` formats strings and 16-bit
 integers without stdio. This example uses an archive built with Evo 80×25 text support.
 

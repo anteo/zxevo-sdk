@@ -1,13 +1,13 @@
 IFDEF BASECONF_VIDEO_TEXT_ATM_320
-        MODULE bc__font5_draw_atm320
-INCLUDE "console/font5_bitmap.inc"
+        MODULE bc__font6_draw_atm320
+INCLUDE "console/font6_bitmap.inc"
 
 SECTION code_clib
-PUBLIC bc__font5_draw_atm320
-EXTERN bc__font5_draw_pixels
-EXTERN bc__font5_draw_return
+PUBLIC bc__font6_draw_atm320
+EXTERN bc__font6_draw_pixels
+EXTERN bc__font6_draw_return
 EXTERN bc__video_row_offset_40
-EXTERN bc__font5_packed_colors
+EXTERN bc__font6_packed_colors
 EXTERN _bc_video_page0_base
 EXTERN _bc_video_page1_base
 
@@ -30,22 +30,22 @@ EXTERN _bc_video_page1_base
 ; colors occupy IX-9..-6, with saved IY below. HL is the row's first byte,
 ; DE and BC are the two successive address differences, IY the glyph cursor.
 ; AF/BC/DE/HL volatile, IX/IY restored. No page changes.
-bc__font5_draw_atm320:
-        ld a,(ix+BC_FONT5_WIDTH)
+bc__font6_draw_atm320:
+        ld a,(ix+BC_FONT6_WIDTH)
         cp 6
-        jp nz,bc__font5_draw_pixels
-        ld a,(ix+BC_FONT5_HEIGHT)
+        jp nz,bc__font6_draw_pixels
+        ld a,(ix+BC_FONT6_HEIGHT)
         cp 8
-        jp nz,bc__font5_draw_pixels
+        jp nz,bc__font6_draw_pixels
         bit 0,(ix+4)
-        jp nz,bc__font5_draw_pixels
+        jp nz,bc__font6_draw_pixels
 
-        call bc__font5_packed_colors
+        call bc__font6_packed_colors
         push bc
         push hl
         push iy
-        ld l,(ix+BC_FONT5_SOURCE)
-        ld h,(ix+BC_FONT5_SOURCE+1)
+        ld l,(ix+BC_FONT6_SOURCE)
+        ld h,(ix+BC_FONT6_SOURCE+1)
         push hl
         pop iy
 
@@ -100,8 +100,8 @@ bc__font5_draw_atm320:
         jr z,@empty_row
         push hl
         push bc                      ; borrow B for the raster and C for ink
-        ld c,(ix+BC_FONT5_INK_INK)
-        bit 0,(ix+BC_FONT5_BACKGROUND)
+        ld c,(ix+BC_FONT6_INK_INK)
+        bit 0,(ix+BC_FONT6_BACKGROUND)
         jr nz,@overlay
         call @opaque_pair
         add hl,de
@@ -109,7 +109,7 @@ bc__font5_draw_atm320:
         pop bc
         add hl,bc
         push bc
-        ld c,(ix+BC_FONT5_INK_INK)
+        ld c,(ix+BC_FONT6_INK_INK)
         call @opaque_pair
         jr @restore_increments
 @overlay:
@@ -119,16 +119,16 @@ bc__font5_draw_atm320:
         pop bc
         add hl,bc
         push bc
-        ld c,(ix+BC_FONT5_INK_INK)
+        ld c,(ix+BC_FONT6_INK_INK)
         call @overlay_pair
 @restore_increments:
         pop bc
         jr @advance
 @empty_row:
-        bit 0,(ix+BC_FONT5_BACKGROUND)
+        bit 0,(ix+BC_FONT6_BACKGROUND)
         jr nz,@next_row
         push hl
-        ld a,(ix+BC_FONT5_PAPER_PAPER)
+        ld a,(ix+BC_FONT6_PAPER_PAPER)
         ld (hl),a
         add hl,de
         ld (hl),a
@@ -143,10 +143,10 @@ bc__font5_draw_atm320:
         jr nc,@count
         inc h
 @count:
-        dec (ix+BC_FONT5_HEIGHT)
+        dec (ix+BC_FONT6_HEIGHT)
         jr nz,@row
         pop iy
-        jp bc__font5_draw_return
+        jp bc__font6_draw_return
 
 ; Consume two high bits of A, write the selected opaque pair and return
 ; the remaining glyph bits in A. C holds ink/ink, B is scratch.
@@ -154,15 +154,15 @@ bc__font5_draw_atm320:
         add a,a
         jr c,@left_ink
         add a,a
-        ld b,(ix+BC_FONT5_PAPER_PAPER)
+        ld b,(ix+BC_FONT6_PAPER_PAPER)
         jr nc,@opaque_store
-        ld b,(ix+BC_FONT5_PAPER_INK)
+        ld b,(ix+BC_FONT6_PAPER_INK)
         jr @opaque_store
 @left_ink:
         add a,a
         ld b,c
         jr c,@opaque_store
-        ld b,(ix+BC_FONT5_INK_PAPER)
+        ld b,(ix+BC_FONT6_INK_PAPER)
 @opaque_store:
         ld (hl),b
         ret

@@ -1,7 +1,7 @@
-        MODULE ts_font5_draw
+        MODULE ts_font6_draw
 INCLUDE "font/z80/zx_font.inc"
 SECTION code_clib
-PUBLIC ts_font5_draw
+PUBLIC ts_font6_draw
 IFDEF TSCONF_VIDEO_PACKED
 EXTERN ts_console_draw_packed
 ENDIF
@@ -12,19 +12,19 @@ ENDIF
 EXTERN ts_draw_base
 EXTERN zx__font_rows_from_frame
 EXTERN zx__bitmap_offset
-EXTERN zx__draw_font5_cell
+EXTERN zx__draw_font6_cell
 EXTERN zx__font_overlay_rows
 ENDIF
 
 ; Draw a six-pixel glyph, retaining neighbouring pixel bits.
 ;
 ; if (packed) draw_packed(6);
-; else draw_zx_font5(glyph, zx__address(x/8,y), x&7, attr);
+; else draw_zx_font6(glyph, zx__address(x/8,y), x&7, attr);
 ;
 ; SDCC font callback ABI. IX points at saved IX, with x +4, y +6,
 ; font +8, code +10, attribute/ink +11, paper +12, background +13. X is even, Y is a
 ; multiple of eight, and the glyph fits. AF/BC/DE/HL volatile, IY preserved.
-ts_font5_draw:
+ts_font6_draw:
 IFDEF TSCONF_VIDEO_BITMAP
         push ix
         ld ix,0
@@ -60,7 +60,7 @@ IFDEF TSCONF_VIDEO_ZX
         jr nz,@overlay
         ld c,(ix+11)
         pop ix
-        jp zx__draw_font5_cell
+        jp zx__draw_font6_cell
 @overlay:
         ld c,0fch
         pop ix

@@ -1,12 +1,12 @@
 IFDEF BASECONF_VIDEO_TEXT_ATM_640
-        MODULE bc__font5_draw_atm640
-INCLUDE "console/font5_bitmap.inc"
+        MODULE bc__font6_draw_atm640
+INCLUDE "console/font6_bitmap.inc"
 SECTION code_clib
-PUBLIC bc__font5_draw_atm640
-EXTERN bc__font5_draw_return
+PUBLIC bc__font6_draw_atm640
+EXTERN bc__font6_draw_return
 EXTERN bc__video_packed_pixels_regs
 EXTERN bc__video_row_offset_40
-EXTERN bc__font5_bitmap_masks
+EXTERN bc__font6_bitmap_masks
 EXTERN _bc_video_page0_base
 EXTERN _bc_video_page1_base
 
@@ -31,7 +31,7 @@ EXTERN _bc_video_page1_base
 ; DE walks the glyph, HL the bitmap. B/C mask the first and second bytes.
 ; IY selects the rotation and the opaque/transparent merge. AF/BC/DE/HL
 ; volatile, IX/IY restored.
-bc__font5_draw_atm640:
+bc__font6_draw_atm640:
         push iy
         ld a,(ix+6)
         call bc__video_row_offset_40
@@ -54,9 +54,9 @@ bc__font5_draw_atm640:
         add hl,de
         push hl                      ; bitmap address across mask setup
 
-        call bc__font5_bitmap_masks
+        call bc__font6_bitmap_masks
         ld hl,@opaque
-        bit 0,(ix+BC_FONT5_BACKGROUND)
+        bit 0,(ix+BC_FONT6_BACKGROUND)
         jr z,@rotation
         ld hl,@overlay
 @rotation:
@@ -64,10 +64,10 @@ bc__font5_draw_atm640:
         sbc hl,de                    ; one byte per RRCA at either entry
         push hl
         pop iy
-        ld e,(ix+BC_FONT5_SOURCE)
-        ld d,(ix+BC_FONT5_SOURCE+1)
-        ld a,(ix+BC_FONT5_HEIGHT)
-        ld (ix+BC_FONT5_WIDTH),a
+        ld e,(ix+BC_FONT6_SOURCE)
+        ld d,(ix+BC_FONT6_SOURCE+1)
+        ld a,(ix+BC_FONT6_HEIGHT)
+        ld (ix+BC_FONT6_WIDTH),a
         pop hl
 @row:
         ld a,(de)
@@ -120,13 +120,13 @@ bc__font5_draw_atm640:
         jr nc,@count
         inc h
 @count:
-        dec (ix+BC_FONT5_WIDTH)
+        dec (ix+BC_FONT6_WIDTH)
         jr nz,@row
 
         pop hl
         pop iy
-        bit 0,(ix+BC_FONT5_BACKGROUND)
-        jp nz,bc__font5_draw_return
+        bit 0,(ix+BC_FONT6_BACKGROUND)
+        jp nz,bc__font6_draw_return
         ld de,(_bc_video_page0_base)
         add hl,de
         ld e,(ix+11)
@@ -141,11 +141,11 @@ bc__font5_draw_atm640:
         call @next_column
 @last_column:
         call @attributes
-        jp bc__font5_draw_return
+        jp bc__font6_draw_return
 
 ; Fill one vertical attribute column. A=color, HL=top address, DE=40.
 @attributes:
-        ld b,(ix+BC_FONT5_HEIGHT)
+        ld b,(ix+BC_FONT6_HEIGHT)
 @attribute_row:
         ld (hl),a
         add hl,de

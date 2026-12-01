@@ -39,13 +39,13 @@ static void check_console_font_codes(volatile uint8_t *bitmap) {
     };
     const zx_font_t *original = zx_console_get_font();
     const uint8_t *question = zx_font8.glyphs + ('?' - 32) * 8;
-    zx_font_t custom = zx_font5;
+    zx_font_t custom = zx_font6;
 
     ZX_ASSERT(zx_console_set_text_bg(ZX_TEXT_OPAQUE) == ZX_OK);
-    ZX_ASSERT(zx_console_set_font(&zx_font5) == ZX_OK);
-    check_console_glyph(bitmap, 0x80, zx_font5_data[0x80 - 32], 0xfc);
-    check_console_glyph(bitmap, 0xf0, zx_font5_data[0xf0 - 32], 0xfc);
-    check_console_glyph(bitmap, 0xf1, zx_font5_data[0xf1 - 32], 0xfc);
+    ZX_ASSERT(zx_console_set_font(&zx_font6) == ZX_OK);
+    check_console_glyph(bitmap, 0x80, zx_font6_data[0x80 - 32], 0xfc);
+    check_console_glyph(bitmap, 0xf0, zx_font6_data[0xf0 - 32], 0xfc);
+    check_console_glyph(bitmap, 0xf1, zx_font6_data[0xf1 - 32], 0xfc);
     check_console_glyph(bitmap, 0xff, space, 0xfc);
     check_console_glyph(bitmap, 0xc4, horizontal, 0xfc);
 
