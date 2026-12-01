@@ -3,17 +3,17 @@ SECTION code_clib
 PUBLIC zx__draw_font5_rows
 
 ; Register ABI: HL = glyph, DE = first bitmap byte, A = shift 0/2/4/6.
-; Draw eight opaque 5-pixel rows, preserving neighbours and IX/IY.
+; Draw eight opaque 6-pixel rows, preserving neighbours and IX/IY.
 ; The caller guarantees y is aligned to eight scanlines. Lower glyph bits
 ; are ignored. Counted loops keep shifts 4/6 compact instead of unrolling.
 ;
-; Draws eight rows of an opaque five-pixel glyph at an aligned ZX position
+; Draws eight rows of an opaque six-pixel glyph at an aligned ZX position
 ; while keeping adjacent pixels intact.
 ;
 ; Model:
 ;
 ; for (row=0; row<8; ++row) {
-;     bits=(glyph[row]&0xf8); merge five opaque bits at shift 0/2/4/6;
+;     bits=(glyph[row]&0xfc); merge six opaque bits at shift 0/2/4/6;
 ;     bitmap+=0x100; /* y is aligned so all eight rows remain in one cell */
 ; }
 ;
@@ -32,7 +32,7 @@ zx__draw_font5_rows:
 @shift6:
         ld a,(de)
         rlca
-        rlca                         ; glyph bits 7..3 now occupy bits 1,0,7,6,5
+        rlca                         ; glyph bits 7..2 now occupy bits 1,0,7..4
         ld c,a
         xor (hl)
         and 03h
@@ -41,7 +41,7 @@ zx__draw_font5_rows:
         inc l                        ; a spill fits in the same 32-byte raster row
         ld a,c
         xor (hl)
-        and 0e0h
+        and 0f0h
         xor (hl)
         ld (hl),a
         dec l
@@ -54,7 +54,7 @@ zx__draw_font5_rows:
         rrca
         rrca
         rrca
-        rrca                         ; low nibble here, bit 7 in the next byte
+        rrca                         ; low nibble here, bits 7..6 in the next byte
         ld c,a
         xor (hl)
         and 0fh
@@ -63,7 +63,7 @@ zx__draw_font5_rows:
         inc l
         ld a,c
         xor (hl)
-        and 80h
+        and 0c0h
         xor (hl)
         ld (hl),a
         dec l
@@ -76,7 +76,7 @@ zx__draw_font5_rows:
         rrca
         rrca
         xor (hl)
-        and 3eh
+        and 3fh
         xor (hl)
         ld (hl),a
         inc de
@@ -86,7 +86,7 @@ zx__draw_font5_rows:
 @shift0:
         ld a,(de)
         xor (hl)
-        and 0f8h
+        and 0fch
         xor (hl)
         ld (hl),a
         inc de

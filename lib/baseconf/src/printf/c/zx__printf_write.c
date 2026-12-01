@@ -22,10 +22,11 @@ int zx__printf_write(const char *text, uint8_t limit, uint8_t stop) {
         if (limit >= 4 && column < _console_w && row < _console_h) {
             uint8_t room = _console_w - column;
             uint8_t length = 0;
+            const uint8_t last = (font->flags & ZX_FONT_EXTENDED) ? 255 : 127;
             if (limit > room) limit = room;
             while (length < limit) {
                 code = (uint8_t)text[length];
-                if (code < 32 || code > 127 || code == stop) break;
+                if (code < 32 || code > last || code == stop) break;
                 ++length;
             }
             if (length >= 4) {

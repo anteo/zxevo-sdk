@@ -30,14 +30,14 @@ static const zx_font_t custom_font = {&zx_font5_data[0][0], 5, 8, 6, 0, custom_d
 /* Bottom character row in W3. Columns 38..41 exercise all four alignments,
  * including a glyph spilling into the last byte of the screen. */
 static void check_multicolor_font5(uint8_t ink) {
-    const uint8_t *glyph = zx_font5_data['p' - 32];
+    const uint8_t *glyph = zx_font5_data[0xc0 - 32];
     uint8_t column, row;
     zx_set_ink(ink);
     zx_set_paper(1);
     for (column = 38; column <= 41; ++column) {
         uint8_t x = column * 6;
         uint8_t shift = x & 7;
-        uint16_t mask = 0xf800u >> shift;
+        uint16_t mask = 0xfc00u >> shift;
         volatile uint8_t *first = (volatile uint8_t *)(0xd0e0u + (x >> 3));
         for (row = 0; row < 8; ++row) {
             volatile uint8_t *p = first + 256u * row;
@@ -45,7 +45,7 @@ static void check_multicolor_font5(uint8_t ink) {
             p[1] = 0x5a;
             p[0x2000] = p[0x2001] = 0x96;
         }
-        ZX_ASSERT(zx_console_draw_op(column, 23, "p", ZX_TEXT_OPAQUE) == ZX_OK);
+        ZX_ASSERT(zx_console_draw_op(column, 23, "\xc0", ZX_TEXT_OPAQUE) == ZX_OK);
         for (row = 0; row < 8; ++row) {
             volatile uint8_t *p = first + 256u * row;
             uint16_t bits = ink == 1 ? 0 : (uint16_t)glyph[row] << 8;
@@ -82,7 +82,7 @@ static void check_multicolor_ram_font(void) {
     ZX_ASSERT(zx_console_set_font(&font) == ZX_OK);
     ZX_ASSERT(zx_console_draw_op(0, 0, " ", ZX_TEXT_OPAQUE) == ZX_OK);
     ZX_ASSERT(zx_console_set_font(&zx_font5) == ZX_OK);
-    ZX_ASSERT(glyph[1] == 0x4a && bitmap[0x100] == (0x4a & 0xf8));
+    ZX_ASSERT(glyph[1] == 0x4a && bitmap[0x100] == (0x4a & 0xfc));
 }
 
 int main(void) {

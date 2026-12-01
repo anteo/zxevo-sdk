@@ -7,6 +7,7 @@ EXTERN zx__ink
 EXTERN zx__paper
 EXTERN _bc__video_height
 EXTERN bc__console_columns_regs
+EXTERN zx__font_glyph_index
 EXTERN zx__font_position
 EXTERN zx__font_call
 EXTERN _bc__video_begin
@@ -29,7 +30,7 @@ ENDIF
 ; remaining = min(width/font->advance - column, limit);
 ; position=cell_origin(column,row,font); if (begin()!=OK) return status;
 ; snapshot ink/paper; while (remaining && *text) {
-;     draw(valid_code(*text)?*text:'?'); ++text; x+=font->advance; --remaining;
+;     draw(32+glyph_index(font,*text)); ++text; x+=font->advance; --remaining;
 ; } return end();
 ;
 ; The function owns the lease. Font descriptor and string stay readable until
@@ -133,11 +134,9 @@ ENDIF
         inc hl
         ld (ix-13),l
         ld (ix-12),h
-        sub 32
-        cp 96
-        jr c,@glyph
-        ld a,'?'-32
-@glyph:
+        ld l,(ix-2)
+        ld h,(ix-1)
+        call zx__font_glyph_index
         add a,32
         ld (ix-9),a
         ld a,(ix+12)                  ; background mode for the complete run

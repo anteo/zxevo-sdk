@@ -36,7 +36,7 @@ bc__font5_draw_multicolor:
         or a
         jp z,bc__font5_draw_return
         ld a,(ix+BC_FONT5_WIDTH)
-        cp 5
+        cp 6
         jp nz,bc__font5_draw_pixels
         ld a,(ix+BC_FONT5_HEIGHT)
         cp 8

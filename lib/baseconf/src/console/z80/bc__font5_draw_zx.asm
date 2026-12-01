@@ -21,7 +21,7 @@ PUBLIC bc__font5_draw_zx
 ; Model:
 ;
 ; initial_bitmap=page0_base+zx__offset(y,x>>3); bitmap=initial_bitmap;
-; if (width==5 && height==8 && opaque && !(x&1) && !(y&7)) return draw_5x8_cell();
+; if (width==6 && height==8 && opaque && !(x&1) && !(y&7)) return draw_narrow_cell();
 ; for each glyph row merge bits and advance the ZX raster address;
 ; if (opaque) write the attribute at each touched cell;
 ;
@@ -55,7 +55,7 @@ bc__font5_draw_zx:
         call zx__bitmap_offset
 
         ld a,(ix+BC_FONT5_WIDTH)
-        cp 5
+        cp 6
         jr nz,@generic
         ld a,(ix+BC_FONT5_HEIGHT)
         cp 8

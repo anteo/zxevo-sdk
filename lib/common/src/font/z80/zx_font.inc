@@ -9,6 +9,8 @@
         ZX_FONT_DRAW_OFFSET    ds.w 1
         }
 defc ZX_TEXT_BACKGROUND_ARG = 13    ; callback frame after saving IX
+defc ZX_FONT_EXTENDED_BIT = 0       ; descriptor covers codes 32..255
+defc ZX_FONT_EXTENDED = 1 << ZX_FONT_EXTENDED_BIT
 
         MACRO ZX_FONT8_DESCRIPTOR glyph_table, renderer, flags
         defw glyph_table
@@ -18,7 +20,7 @@ defc ZX_TEXT_BACKGROUND_ARG = 13    ; callback frame after saving IX
 
         MACRO ZX_FONT5_DESCRIPTOR glyph_table, renderer, flags
         defw glyph_table
-        defb 5,8,6,flags
+        defb 6,8,6,flags+ZX_FONT_EXTENDED
         defw renderer
         ENDM
 

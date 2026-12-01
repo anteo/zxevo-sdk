@@ -3,8 +3,8 @@
 static void draw_samples(void) {
     uint8_t row;
 
-    /* Stripes expose cleared transparent pixels and damage in the one-pixel
-     * gap between cells. Each text row starts at a different pair phase. */
+    /* Stripes show transparent paper and the edge of the opaque text run.
+     * Each text row starts at a different pair phase. */
     for (row = 0; row < 192; ++row) {
         zx_set_ink((row & 1) ? 1 : 9);
         zx_draw_hline(0, 255, row);

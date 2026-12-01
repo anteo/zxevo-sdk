@@ -93,14 +93,14 @@ static void check_packed_transparency(void) {
     zx_set_paper(5);
     ZX_ASSERT(zx_console_draw_op(0, 0, "AAAA", ZX_TEXT_TRANSPARENT) == ZX_OK);
     ZX_ASSERT(zx_console_draw(0, 1, "AAAA") == ZX_OK);
-    /* A six-pixel advance exercises all four pair alignments and leaves a gap. */
+    /* A six-pixel advance exercises all four pair alignments. */
     for (y = 0; y < 8; ++y) {
         for (x = 0; x < 24; ++x) {
             uint8_t column = x % 6;
-            uint8_t marked = column < 5 && (glyph[y] & (0x80u >> column));
+            uint8_t marked = glyph[y] & (0x80u >> column);
             ZX_ASSERT(zx_read_pixel_index(x, y, &color) == ZX_OK && color == (marked ? 14 : 3));
             ZX_ASSERT(zx_read_pixel_index(x, y + 8, &color) == ZX_OK &&
-                      color == (marked ? 14 : (column < 5 ? 5 : 3)));
+                      color == (marked ? 14 : 5));
         }
     }
 }

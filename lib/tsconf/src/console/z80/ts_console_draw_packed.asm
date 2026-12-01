@@ -31,7 +31,7 @@ defc TS_GLYPH_WIDTH = -2
 ; end();
 ;
 ; Tail entry from either SDCC font callback. IX points at saved IX
-; (x +4, y +6, font +8, code +10, ink +11, paper +12, background +13), C=width (5 or 8).
+; (x +4, y +6, font +8, code +10, ink +11, paper +12, background +13), C=width.
 ; Even X and eight-scanline-aligned Y are in bounds. The glyph fits one page.
 ; IX-2 holds the width. IY points at the next glyph row. The row count and
 ; destination start are saved on the stack while emitting pixels.
@@ -95,7 +95,7 @@ ENDIF
         djnz @pair
         bit 0,(ix+TS_GLYPH_WIDTH)
         jr z,@next16
-        ; The fifth pixel occupies the high nibble. Keep its neighbour.
+        ; An odd final pixel occupies the high nibble. Keep its neighbour.
         call @left_nibble
         xor (hl)
         and 0f0h

@@ -1,0 +1,2 @@
+description = "Native text console, stdio and font installation"
+profile = "stdio"

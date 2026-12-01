@@ -11,19 +11,18 @@ EXTERN bc__font5_packed_colors
 EXTERN _bc_video_page0_base
 EXTERN _bc_video_page1_base
 
-; Paint five pixels across three packed pairs. The relative addresses of
+; Paint six pixels across three packed pairs. The relative addresses of
 ; those pairs stay constant for all eight rows, including page/plane wraps.
 ;
-; if (width != 5 || height != 8 || (x & 1)) return draw_pixels();
+; if (width != 6 || height != 8 || (x & 1)) return draw_pixels();
 ; first, middle, last = addresses(x, x+2, x+4, y);
 ; to_middle = middle - first; to_last = last - middle;
 ; for (row = 0; row < 8; ++row, first += 40) {
 ;     bits = glyph[row];
-;     if (transparent && !(bits & 0xf8)) continue;
+;     if (transparent && !(bits & 0xfc)) continue;
 ;     paint_pair(first, bits >> 6);
 ;     paint_pair(first + to_middle, (bits >> 4) & 3);
-;     if (!transparent || (bits & 8))
-;         replace_left(first + to_middle + to_last, (bits & 8) ? ink : paper);
+;     paint_pair(first + to_middle + to_last, (bits >> 2) & 3);
 ; }
 ;
 ; Tail entry from the dispatcher with a video lease, mapped split pages and
@@ -33,7 +32,7 @@ EXTERN _bc_video_page1_base
 ; AF/BC/DE/HL volatile, IX/IY restored. No page changes.
 bc__font5_draw_atm320:
         ld a,(ix+BC_FONT5_WIDTH)
-        cp 5
+        cp 6
         jp nz,bc__font5_draw_pixels
         ld a,(ix+BC_FONT5_HEIGHT)
         cp 8
@@ -97,7 +96,7 @@ bc__font5_draw_atm320:
 @row:
         ld a,(iy+0)
         inc iy
-        and 0f8h
+        and 0fch
         jr z,@empty_row
         push hl
         push bc                      ; borrow B for the raster and C for ink
@@ -107,16 +106,22 @@ bc__font5_draw_atm320:
         call @opaque_pair
         add hl,de
         call @opaque_pair
-        add a,a
-        ld a,(ix+BC_FONT5_PAPER_PAPER)
-        jr nc,@last
-        jr @last_ink
+        pop bc
+        add hl,bc
+        push bc
+        ld c,(ix+BC_FONT5_INK_INK)
+        call @opaque_pair
+        jr @restore_increments
 @overlay:
         call @overlay_pair
         add hl,de
         call @overlay_pair
-        add a,a
-        jr c,@last_ink
+        pop bc
+        add hl,bc
+        push bc
+        ld c,(ix+BC_FONT5_INK_INK)
+        call @overlay_pair
+@restore_increments:
         pop bc
         jr @advance
 @empty_row:
@@ -127,16 +132,7 @@ bc__font5_draw_atm320:
         ld (hl),a
         add hl,de
         ld (hl),a
-        jr @last_field
-@last_ink:
-        ld a,c
-@last:
-        pop bc
-@last_field:
         add hl,bc
-        xor (hl)
-        and 47h                      ; replace left field, preserve pixel six
-        xor (hl)
         ld (hl),a
 @advance:
         pop hl

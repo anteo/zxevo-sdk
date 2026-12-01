@@ -5,7 +5,7 @@ PUBLIC zx__draw_font5_cell
 EXTERN zx__attribute_address
 EXTERN zx__draw_font5_rows
 
-; Draw an opaque 5x8 glyph and write the attribute of each cell it touches.
+; Draw an opaque 6x8 glyph and write the attribute of each byte it touches.
 ;
 ; draw_rows(glyph, bitmap, shift);
 ; attr = zx__attribute_address(bitmap);

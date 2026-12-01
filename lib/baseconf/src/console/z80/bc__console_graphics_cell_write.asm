@@ -7,6 +7,7 @@ EXTERN _zx_console_get_font
 EXTERN zx__ink
 EXTERN zx__paper
 EXTERN generic_console_flags
+EXTERN zx__font_glyph_index
 EXTERN zx__font_position
 EXTERN zx__font_call
 EXTERN _zx__console_text_bg
@@ -21,7 +22,8 @@ EXTERN _zx__console_text_bg
 ; Model:
 ;
 ; font=get_font(); if (!font || !font->draw) return;
-; if (inverse) swap(ink,paper); if (character<32 || character>127) character='?';
+; if (inverse) swap(ink,paper);
+; character=32+glyph_index(font,character);
 ; font->draw(column*font->advance,row*8,font,character,ink,paper,text_bg);
 ;
 ; Caller holds the active graphics lease and checks coordinates. AF/BC/DE/HL
@@ -63,12 +65,10 @@ _bc__console_graphics_cell_write:
 @colors:
         ld (ix-8),c
         ld (ix-7),b
+        ld l,(ix-2)
+        ld h,(ix-1)
         ld a,(ix+6)
-        sub 32
-        cp 96
-        jr c,@glyph
-        ld a,'?'-32
-@glyph:
+        call zx__font_glyph_index
         add a,32
         ld (ix-9),a
         ld a,(_zx__console_text_bg)

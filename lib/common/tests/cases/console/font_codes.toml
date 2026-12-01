@@ -1,0 +1,4 @@
+description = "Render CP866 glyphs, check fallback, and opt a custom font into extended codes"
+
+[targets.baseconf]
+profile = "no-stdio+multicolor-text"

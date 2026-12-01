@@ -13,15 +13,15 @@ EXTERN _bc_video_page1_base
 EXTERN _bc_video_operation_depth
 
 ; Draw a narrow glyph across three packed pixel pairs on the mapped Pentagon
-; screen. An opaque row replaces both complete pairs. A transparent row
-; changes only ink pixels. Both leave the sixth pixel intact.
+; screen. An opaque row replaces all three pairs. A transparent row paints
+; only set glyph pixels.
 ;
 ; if (!lease) return;
-; if (width != 5 || height != 8 || (x & 1) || (y & 7)) return draw_pixels();
+; if (width != 6 || height != 8 || (x & 1) || (y & 7)) return draw_pixels();
 ; dst[i] = packed_address(x + 2*i, y), i = 0..2;
 ; for each of the eight glyph rows {
 ;     paint_pair(dst[0], bits[7:6]); paint_pair(dst[1], bits[5:4]);
-;     if (opaque || bit[3]) replace_left(dst[2], bit[3] ? ink : paper);
+;     paint_pair(dst[2], bits[3:2]);
 ;     advance each destination by 256;
 ; }
 ;
@@ -35,7 +35,7 @@ bc__font5_draw_pentagon:
         or a
         jp z,bc__font5_draw_return
         ld a,(ix+BC_FONT5_WIDTH)
-        cp 5
+        cp 6
         jp nz,bc__font5_draw_pixels
         ld a,(ix+BC_FONT5_HEIGHT)
         cp 8
@@ -115,13 +115,14 @@ bc__font5_draw_pentagon:
         ex (sp),hl
         call @opaque_pair
         ld (hl),a
-        sla c
-        ld a,(ix+BC_FONT5_PAPER_PAPER)
-        jr nc,@last
-        jr @last_ink
+        ex de,hl
+        call @opaque_pair
+        ld (hl),a
+        ex de,hl
+        jr @advance
 @overlay:
         ld a,c
-        and 0f8h
+        and 0fch
         jr nz,@paint_overlay
         ex (sp),hl                   ; same pointer order as a painted row
         jr @advance
@@ -129,16 +130,8 @@ bc__font5_draw_pentagon:
         call @overlay_pair
         ex (sp),hl
         call @overlay_pair
-        sla c
-        jr nc,@advance
-@last_ink:
-        ld a,b
-@last:
         ex de,hl
-        xor (hl)
-        and 47h                      ; replace left field, keep the neighbour
-        xor (hl)
-        ld (hl),a
+        call @overlay_pair
         ex de,hl
 @advance:
         inc h

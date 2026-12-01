@@ -13,18 +13,22 @@ typedef enum { ZX_TEXT_OPAQUE, ZX_TEXT_TRANSPARENT } zx_text_bg_t;
 typedef void (*zx_font_draw_fn)(uint16_t x, uint16_t y, const zx_font_t *font, uint8_t code,
                                 uint8_t ink, uint8_t paper, zx_text_bg_t background);
 
-/* Narrow 5x8 font with a blank top scanline, for ASCII codes 32..127. */
-extern const uint8_t zx_font5_data[96][8];
+/* Narrow 6x8 glyphs for CP866 codes 32..255. */
+extern const uint8_t zx_font5_data[224][8];
 
 /* Built-in bitmap fonts. The 8x8 font advances eight pixels, and
- * the narrow 5x7 font uses a 5x8 cell and advances six pixels. */
+ * zx_font5 draws and advances six pixels. */
 extern const zx_font_t zx_font8;
 extern const zx_font_t zx_font5;
 
-/* Built-in glyph tables cover ASCII 32..127 with eight bytes per glyph, top
- * row first and leftmost pixel in bit 7. Width and height are 1..8, and
- * advance is at least width. Console rows advance by eight pixels.
- * The renderer interprets the glyph data. Set flags to zero for custom fonts. */
+/* Accept codes 32..255. Table-based renderers require 224 eight-byte glyphs. */
+#define ZX_FONT_EXTENDED 0x01u
+
+/* The built-in 8x8 font covers codes 32..127. Both built-in tables use eight
+ * bytes per glyph, top row first and leftmost pixel in bit 7. Width and
+ * height are 1..8, and advance is at least width. Console rows advance by
+ * eight pixels. The renderer interprets the glyph data.
+ * Custom fonts use flags 0 for codes 32..127 or ZX_FONT_EXTENDED for 32..255. */
 struct zx_font {
     const uint8_t *glyphs;
     uint8_t width;

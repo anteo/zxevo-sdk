@@ -1,19 +1,16 @@
         MODULE zx__font_rows
 SECTION code_clib
 PUBLIC zx__font_rows
+EXTERN zx__font_glyph_index
 
-; Locate an eight-row glyph in a font for codes 32..127.
+; Locate the selected eight-row glyph in the descriptor's table.
 ;
-; if (code < 32 || code > 127) code = '?';
-; return font + 8 * (code - 32);
-;
-; A=code, DE=font base. Return HL. Preserve BC/DE/IX/IY, clobber AF.
+; A=code, HL=font descriptor. Return HL. Preserve BC/IX/IY, clobber AF/DE.
 zx__font_rows:
-        sub 32
-        cp 96
-        jr c,@glyph
-        ld a,'?'-32
-@glyph:
+        call zx__font_glyph_index
+        ld e,(hl)
+        inc hl
+        ld d,(hl)
         ld l,a
         ld h,0
         add hl,hl

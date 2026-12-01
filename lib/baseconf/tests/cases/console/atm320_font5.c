@@ -3,7 +3,7 @@
 static void draw_samples(void) {
     uint8_t y;
 
-    /* Stripes show transparent paper and the untouched sixth pixel. */
+    /* Stripes show transparent paper and the edge of each opaque cell. */
     for (y = 0; y < 200; ++y) {
         zx_set_ink((y & 1) ? 1 : 9);
         zx_draw_hline(0, 319, y);

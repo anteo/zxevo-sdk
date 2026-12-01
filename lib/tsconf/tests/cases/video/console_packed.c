@@ -8,7 +8,7 @@ static volatile uint8_t *const screen = (volatile uint8_t *)SCREEN_BASE;
 extern const uint8_t font_8x8_zx_system[96][8];
 
 static void check_packed16(void) {
-    const uint8_t *glyph = zx_font5_data['A' - 32];
+    const uint8_t *glyph = zx_font5_data[0xc0 - 32];
     zx_console_size_t grid;
     uint8_t row, x;
 
@@ -22,21 +22,21 @@ static void check_packed16(void) {
     ZX_ASSERT(zx_console_clear() == ZX_OK);
     ZX_ASSERT(zx_console_gotoxy(52, 24) == ZX_OK && zx_console_gotoxy(53, 24) != ZX_OK);
     ZX_ASSERT(zx_console_gotoxy(1, 8) == ZX_OK);
-    printf("%c", 'A');
+    printf("%c", 0xc0);
     zx_set_paper(5);
-    ZX_ASSERT(zx_console_draw_op(1, 9, "A", ZX_TEXT_TRANSPARENT) == ZX_OK);
+    ZX_ASSERT(zx_console_draw_op(1, 9, "\xc0", ZX_TEXT_TRANSPARENT) == ZX_OK);
     ZX_ASSERT(ts_memory_get_page3() == 0x7e && screen[0] == 0x69);
     ts_map_ram_page(ZX_WINDOW_3, 0x57);
     ZX_ASSERT(screen[0x3fff] == 0x33);
     ts_map_ram_page(ZX_WINDOW_3, 0x51);
     for (row = 0; row < 8; ++row) {
         uint16_t offset = 256u * row + 3;
-        for (x = 0; x < 5; ++x) {
+        for (x = 0; x < 6; ++x) {
             uint8_t pair = screen[offset + (x >> 1)];
             uint8_t pixel = (x & 1) ? pair & 15 : pair >> 4;
             ZX_ASSERT(pixel == ((glyph[row] & (0x80u >> x)) ? 10 : 3));
         }
-        ZX_ASSERT(screen[offset - 1] == 0x33 && (screen[offset + 2] & 15) == 3);
+        ZX_ASSERT(screen[offset - 1] == 0x33 && screen[offset + 3] == 0x33);
         ZX_ASSERT(
             !memcmp((const void *)(screen + offset), (const void *)(screen + offset + 0x800), 3));
     }
