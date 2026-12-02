@@ -99,8 +99,7 @@ static void check_packed_transparency(void) {
             uint8_t column = x % 6;
             uint8_t marked = glyph[y] & (0x80u >> column);
             ZX_ASSERT(zx_read_pixel_index(x, y, &color) == ZX_OK && color == (marked ? 14 : 3));
-            ZX_ASSERT(zx_read_pixel_index(x, y + 8, &color) == ZX_OK &&
-                      color == (marked ? 14 : 5));
+            ZX_ASSERT(zx_read_pixel_index(x, y + 8, &color) == ZX_OK && color == (marked ? 14 : 5));
         }
     }
 }

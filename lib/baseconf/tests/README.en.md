@@ -360,8 +360,8 @@ Exit codes: `0` — PASS, `1` — FAIL or build error, `2` — emulator/ZRCP err
 - The harness starts with maskable interrupts disabled. Interrupt cases install their own handlers.
 - Code and rodata up to 24,320 bytes; large scenes are split into cases.
 - One emulator per run; parallel runs on the same port are not supported.
-- Flash programming and some `newirq` sources require hardware support beyond this emulator.
-  The RTC case checks BCD and separate AVR EEPROM banks. The PS/2 case checks make and break codes.
+- Flash programming and some `newirq` sources require hardware support beyond this emulator. The RTC
+  case checks BCD and separate AVR EEPROM banks. The PS/2 case checks make and break codes.
 
 Cases can pass extra ZEsarUX command-line options as an `emulator_args` array in their TOML
 metadata. Interactive cases can use `emulator_steps`. Each key names a target marker. After resuming

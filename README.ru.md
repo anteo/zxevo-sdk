@@ -27,8 +27,7 @@ SDK на C и Z80 ASM для приложений ZX Evolution под BaseConf �
 
 ## Быстрый старт
 
-Для сборки обеих библиотек нужны GNU Make и z88dk с компилятором SDCC и
-библиотекой classic.
+Для сборки обеих библиотек нужны GNU Make и z88dk с компилятором SDCC и библиотекой classic.
 
 ```sh
 export PATH="/path/to/z88dk/bin:$PATH"
@@ -43,13 +42,14 @@ make
 ### Сборка ZEsarUX
 
 `make emulator` инициализирует закреплённый [upstream ZEsarUX](zesarux), применяет штатные
-[серии патчей](tools/zesarux/patches) и собирает `build/zesarux/source/src/zesarux`. Для сборки нужны
-компилятор C для хоста и Python 3. Раннеры SDK используют эту сборку, если она есть. Переменная
-`ZESARUX=/path/to/zesarux` задаёт путь к другому исполняемому файлу.
+[серии патчей](tools/zesarux/patches) и собирает `build/zesarux/source/src/zesarux`. Для сборки
+нужны компилятор C для хоста и Python 3. Раннеры SDK используют эту сборку, если она есть.
+Переменная `ZESARUX=/path/to/zesarux` задаёт путь к другому исполняемому файлу.
 
 По умолчанию сборка использует ROM из upstream. Переменная `ROM=/path/to/ZXEVO.ROM` задаёт общий ROM
 для BaseConf и TSConf. `ZESARUX_BUILD_DIR` задаёт каталог сборки, а `ZESARUX_CONFIGURE_FLAGS`
-передаёт параметры в `configure`. Экспериментальные патчи лежат в `tools/zesarux/patches/experimental`.
+передаёт параметры в `configure`. Экспериментальные патчи лежат в
+`tools/zesarux/patches/experimental`.
 
 `ZESARUX_EXTRA_PATCH_DIR` добавляет серию после патчей SDK. `ZESARUX_OVERLAY_DIR` задаёт каталог с
 файлами, которые копируются поверх подготовленных исходников перед запуском `configure`.

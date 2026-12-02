@@ -6,8 +6,8 @@
 static void check_clock(void) {
     const zx_datetime_t binary = {58, 49, 17, 4, 23, 11, 26};
     const zx_datetime_t bcd = {0x58, 0x49, 0x17, 4, 0x23, 0x11, 0x26};
-    const zx_rtc_index_t fields[] = {ZX_RTC_SECONDS, ZX_RTC_MINUTES, ZX_RTC_HOURS,
-                                     ZX_RTC_WEEKDAY, ZX_RTC_DAY, ZX_RTC_MONTH, ZX_RTC_YEAR};
+    const zx_rtc_index_t fields[] = {ZX_RTC_SECONDS, ZX_RTC_MINUTES, ZX_RTC_HOURS, ZX_RTC_WEEKDAY,
+                                     ZX_RTC_DAY,     ZX_RTC_MONTH,   ZX_RTC_YEAR};
     const uint8_t *binary_bytes = (const uint8_t *)&binary;
     zx_datetime_t date = bcd;
     uint8_t format;
@@ -43,8 +43,8 @@ static void check_versions(void) {
 static void check_eeprom(void) {
     const uint16_t end = 4096u;
     /* The first and last bytes use FFh in neighboring banks. */
-    const uint8_t pattern[17] = {0x12, 0x34, 0x56, 0x78, 0xff, 0xab, 0xcd, 0xef,
-                                 0x01, 0x23, 0x45, 0x67, 0x89, 0xa5, 0x5a, 0x11, 0x99};
+    const uint8_t pattern[17] = {0x12, 0x34, 0x56, 0x78, 0xff, 0xab, 0xcd, 0xef, 0x01,
+                                 0x23, 0x45, 0x67, 0x89, 0xa5, 0x5a, 0x11, 0x99};
     const uint16_t start = end - sizeof(pattern);
     uint8_t backup[sizeof(pattern)], readback[sizeof(pattern)];
     zx_rtc_control_c_t control;
@@ -60,13 +60,15 @@ static void check_eeprom(void) {
     ZX_ASSERT(zx_rtc_write(ZX_RTC_CONTROL_A, 0x7f) == ZX_OK);
     ZX_ASSERT(zx_rtc_write(ZX_RTC_CONTROL_C, 0x82) == ZX_OK);
     ZX_ASSERT(zx_eeprom_write(start, pattern, sizeof(pattern)) == ZX_OK);
-    ZX_ASSERT(zx_rtc_control_c_read(&control) == ZX_OK && control.eeprom_window && control.caps_led);
+    ZX_ASSERT(zx_rtc_control_c_read(&control) == ZX_OK && control.eeprom_window &&
+              control.caps_led);
 
     ZX_ASSERT(zx_rtc_write(ZX_RTC_CONTROL_C, 2) == ZX_OK);
     ZX_ASSERT(zx_eeprom_read(start, readback, sizeof(readback)) == ZX_OK &&
               memcmp(readback, pattern, sizeof(pattern)) == 0);
     ZX_ASSERT(zx_rtc_read(ZX_RTC_CONTROL_A, &bank) == ZX_OK && bank == 0x7f);
-    ZX_ASSERT(zx_rtc_control_c_read(&control) == ZX_OK && !control.eeprom_window && control.caps_led);
+    ZX_ASSERT(zx_rtc_control_c_read(&control) == ZX_OK && !control.eeprom_window &&
+              control.caps_led);
     ZX_ASSERT(zx_eeprom_write(start, backup, sizeof(backup)) == ZX_OK);
     zx_test_step_marker("eeprom-bank-boundary");
 }

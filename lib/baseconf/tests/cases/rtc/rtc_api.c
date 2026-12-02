@@ -78,8 +78,8 @@ static void check_eeprom_contract(void) {
 static void check_eeprom_pages(void) {
     const uint16_t start = 0x01fu;
     /* The first and last bytes use the same window index in different banks. */
-    const uint8_t pattern[17] = {0xa5, 0x12, 0x34, 0x56, 0x78, 0x9a, 0xbc, 0xde,
-                                 0xff, 0x13, 0x24, 0x35, 0x46, 0x57, 0x68, 0x79, 0x5a};
+    const uint8_t pattern[17] = {0xa5, 0x12, 0x34, 0x56, 0x78, 0x9a, 0xbc, 0xde, 0xff,
+                                 0x13, 0x24, 0x35, 0x46, 0x57, 0x68, 0x79, 0x5a};
     uint8_t backup[sizeof(pattern)], readback[sizeof(pattern)];
     zx_rtc_control_c_t control;
     zx_status_t status = zx_eeprom_read(start, backup, sizeof(backup));

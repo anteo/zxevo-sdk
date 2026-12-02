@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.4.0
+
+### Build and CI
+
+- (exx) pin revision with named flag results
+
+### Features
+
+- (build) integrate EXX into SDK libraries
+- (font) support 6x8 CP866 console text
+
+### Fixes
+
+- (zesarux) emulate banked Gluk EEPROM
+- (zesarux) clear the PS/2 FIFO through Gluk Control C
+
+### Refactoring
+
+- (build) move tool submodules to the SDK root
+- (build) remove EXX from SDK builds
+- (font) rename narrow console font to font6
+
 ## v0.3.0
 
 ### Features
