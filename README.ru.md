@@ -2,6 +2,7 @@
 
 [![English](https://img.shields.io/badge/lang-en-blue.svg)](README.md)
 [![Русский](https://img.shields.io/badge/lang-ru-green.svg)](README.ru.md)
+[![Built with Codex](https://img.shields.io/badge/built%20with-Codex-6E56CF)](https://openai.com/codex/)
 
 | [BaseConf · Night Train](lib/baseconf/README.ru.md)                                 | [TSConf · Moon Run](lib/tsconf/README.ru.md)                                                                    |
 | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
