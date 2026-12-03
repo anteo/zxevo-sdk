@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.4.1
+
+### Documentation
+
+- (readme) add Built with Codex badge
+
+### Fixes
+
+- (audio) sample Spectrum beeper on the audio clock
+
 ## v0.4.0
 
 ### Build and CI
