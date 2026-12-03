@@ -1,17 +1,141 @@
 From: Anton Argirov <anton.argirov@gmail.com>
 Date: Thu, 5 Nov 2026 17:17:11 +0700
-Subject: [PATCH] fix(audio): stabilize AY timing across Spectrum frames
+Subject: [PATCH] fix(audio): decouple Spectrum AY and beeper sampling from video lines
 
-Spectrum variants have different numbers of scanlines while 50 Hz audio
-blocks still require 312 samples per frame. Distribute those samples across
-the scanlines to keep AY phase and playback tempo stable.
+Keep the audio sample budget per 50 Hz frame regardless of raster height
+so AY phase is not held by padding or truncated at block boundaries.
+
+Integrate Real Beeper between FE writes over uniform audio intervals in
+the full 50 Hz Spectrum core. Port writes from video lines that do not
+emit a sample still contribute to the audio. Preserve the existing
+sampling in Prism, the reduced core and the 60 Hz path.
 
 ---
- src/cores/core_spectrum.c | 38 +++++++++++++++++++++++++++++---------
- 1 file changed, 29 insertions(+), 9 deletions(-)
-
+diff --git a/src/audio/audio.c b/src/audio/audio.c
+index 78684dd..c952718 100644
+--- a/src/audio/audio.c
++++ b/src/audio/audio.c
+@@ -879,6 +879,71 @@ int beeper_silence_detection_counter=0;
+ static int beeper_spectrum_speaker_initialized=0;
+ static int beeper_spectrum_speaker_state=0;
+ 
++// Integrar el nivel entre escrituras en intervalos de audio, no de vídeo.
++// Usar una fracción del cuadro para que el turbo no cambie la fase de audio.
++#define BEEPER_SAMPLE_UNITS (1<<20)
++#define BEEPER_FRAME_UNITS (BEEPER_SAMPLE_UNITS*AUDIO_SAMPLES_PER_50HZ_FRAME)
++static int beeper_spectrum_position;
++static int beeper_spectrum_next_sample;
++static int beeper_spectrum_area;
++static int beeper_spectrum_level;
++static char beeper_spectrum_samples[AUDIO_SAMPLES_PER_50HZ_FRAME];
++
++int beeper_spectrum_uses_timed_sampling(void)
++{
++    return MACHINE_IS_SPECTRUM && !MACHINE_IS_PRISM && !machine_60hz.v &&
++        !core_spectrum_uses_reduced.v;
++}
++
++void beeper_spectrum_reset_sampler(void)
++{
++    beeper_spectrum_position=0;
++    beeper_spectrum_next_sample=0;
++    beeper_spectrum_area=0;
++    beeper_spectrum_level=value_beeper;
++}
++
++static void beeper_spectrum_integrate_until(int position)
++{
++    // Al cambiar el turbo, el core puede redondear hacia atrás una fracción de T.
++    if (position<=beeper_spectrum_position) return;
++
++    int end=(beeper_spectrum_next_sample+1)*BEEPER_SAMPLE_UNITS;
++    while (end<=position) {
++        beeper_spectrum_area+=(end-beeper_spectrum_position)*beeper_spectrum_level;
++        // Una escritura adelantada al final de línea puede cerrar la muestra
++        // antes de que el core la recoja.
++        beeper_spectrum_samples[beeper_spectrum_next_sample%AUDIO_SAMPLES_PER_50HZ_FRAME]=
++            beeper_spectrum_area/BEEPER_SAMPLE_UNITS;
++        beeper_spectrum_next_sample++;
++        beeper_spectrum_position=end;
++        beeper_spectrum_area=0;
++        end+=BEEPER_SAMPLE_UNITS;
++    }
++
++    beeper_spectrum_area+=(position-beeper_spectrum_position)*beeper_spectrum_level;
++    beeper_spectrum_position=position;
++}
++
++char beeper_spectrum_get_timed_sample(int sample)
++{
++    beeper_spectrum_integrate_until((sample+1)*BEEPER_SAMPLE_UNITS);
++    return beeper_spectrum_samples[sample%AUDIO_SAMPLES_PER_50HZ_FRAME];
++}
++
++void beeper_spectrum_end_frame(void)
++{
++    if (!beeper_spectrum_uses_timed_sampling()) {
++        beeper_spectrum_reset_sampler();
++        return;
++    }
++
++    beeper_spectrum_integrate_until(BEEPER_FRAME_UNITS);
++    // Conservar una escritura que llegó después del límite del cuadro.
++    beeper_spectrum_position-=BEEPER_FRAME_UNITS;
++    beeper_spectrum_next_sample-=AUDIO_SAMPLES_PER_50HZ_FRAME;
++}
++
+ int beeper_spectrum_speaker_changed(z80_byte value)
+ {
+ 	int speaker_state=(value & 0x10)!=0;
+@@ -899,6 +964,7 @@ void beeper_spectrum_reset_state(void)
+ 	beeper_spectrum_speaker_initialized=0;
+ 	beeper_spectrum_speaker_state=0;
+ 	value_beeper=0;
++	beeper_spectrum_reset_sampler();
+ 	beeper_silence_detection_counter=SILENCE_DETECTION_MAX;
+ 	reset_silence_detection_counter();
+ }
+@@ -1455,6 +1521,15 @@ void set_value_beeper_on_array(char value)
+             return;
+         }
+ 
++        if (beeper_spectrum_uses_timed_sampling() && screen_testados_total>0) {
++            int position=(z80_64bit)t_estados*BEEPER_FRAME_UNITS/screen_testados_total;
++            beeper_spectrum_integrate_until(position);
++            beeper_spectrum_level=value;
++            return;
++        }
++
++        if (MACHINE_IS_SPECTRUM) beeper_spectrum_reset_sampler();
++
+                 if (beeper_real_enabled) {
+                         int i;
+                         i=t_estados % screen_testados_linea;
+diff --git a/src/audio/audio.h b/src/audio/audio.h
+index a0c51b6..c86e49f 100644
+--- a/src/audio/audio.h
++++ b/src/audio/audio.h
+@@ -45,6 +45,7 @@
+ 
+ //Frecuencia normal constante sin tener en cuenta velocidad cpu. Se usa en chip AY como referencia y en pocos sitios mas
+ #define FRECUENCIA_CONSTANTE_NORMAL_SONIDO (312*50)
++#define AUDIO_SAMPLES_PER_50HZ_FRAME (FRECUENCIA_CONSTANTE_NORMAL_SONIDO/50)
+ 
+ //temp
+ //#define FRECUENCIA_SONIDO 312*50
+@@ -186,6 +187,10 @@ extern char get_value_beeper_sum_array(void);
+ extern void set_value_beeper_on_array(char value);
+ extern int beeper_spectrum_speaker_changed(z80_byte value);
+ extern void beeper_spectrum_reset_state(void);
++extern int beeper_spectrum_uses_timed_sampling(void);
++extern char beeper_spectrum_get_timed_sample(int sample);
++extern void beeper_spectrum_end_frame(void);
++extern void beeper_spectrum_reset_sampler(void);
+ 
+ extern int audiovolume;
+ 
 diff --git a/src/cores/core_spectrum.c b/src/cores/core_spectrum.c
-index 21daf0791ea9c6b45d4c23cc3d57800b01c80a51..192e72007395ea1667bb7b3a4b0a3df037b939b3 100644
+index 18e378a..a7b671b 100644
 --- a/src/cores/core_spectrum.c
 +++ b/src/cores/core_spectrum.c
 @@ -362,6 +362,14 @@ void core_spectrum_store_rainbow_current_atributes(void)
@@ -22,8 +146,8 @@ index 21daf0791ea9c6b45d4c23cc3d57800b01c80a51..192e72007395ea1667bb7b3a4b0a3df0
 +// Prism y los modos de 60 Hz conservan su remuestreo específico.
 +static int core_spectrum_audio_samples_per_frame(void)
 +{
-+    return MACHINE_IS_SPECTRUM && !MACHINE_IS_PRISM && !machine_60hz.v ?
-+        FRECUENCIA_CONSTANTE_NORMAL_SONIDO/50 : 0;
++    return beeper_spectrum_uses_timed_sampling() ?
++        AUDIO_SAMPLES_PER_50HZ_FRAME : 0;
 +}
 +
  void core_spectrum_fin_frame_pantalla(void)
@@ -38,19 +162,65 @@ index 21daf0791ea9c6b45d4c23cc3d57800b01c80a51..192e72007395ea1667bb7b3a4b0a3df0
          audio_send_stereo_sample(audio_valor_enviar_sonido_izquierdo,audio_valor_enviar_sonido_derecho);
          //audio_send_mono_sample(audio_valor_enviar_sonido_izquierdo);
                              linea_estados++;
-@@ -528,10 +536,8 @@ void core_spectrum_fin_frame_pantalla(void)
+@@ -417,6 +425,7 @@ void core_spectrum_fin_frame_pantalla(void)
+     }
+ 
+ 
++    beeper_spectrum_end_frame();
+     t_estados -=screen_testados_total;
+ 
+     if (MACHINE_IS_BASECONF) baseconf_update_timing(0);
+@@ -541,17 +550,14 @@ void core_spectrum_fin_frame_pantalla(void)
  
  }
  
 -void core_spectrum_fin_scanline(void)
-+static void core_spectrum_generate_audio_sample(void)
++static void core_spectrum_generate_audio_sample(int timed_beeper, char timed_beeper_sample)
  {
 -    //printf ("fin scanline en %d\n",t_estados);
 -    //if (t_estados>69000) printf ("t_scanline casi final: %d\n",t_scanline);
  
      if (si_siguiente_sonido() ) {
  
-@@ -670,13 +676,27 @@ void core_spectrum_fin_scanline(void)
+         //audio_valor_enviar_sonido=0;
+ 
+         audio_valor_enviar_sonido_izquierdo=audio_valor_enviar_sonido_derecho=0;
+-	    char beeper_sample=0;
+ 
+         audio_valor_enviar_sonido_izquierdo +=da_output_ay_izquierdo();
+         audio_valor_enviar_sonido_derecho +=da_output_ay_derecho();
+@@ -562,23 +568,21 @@ void core_spectrum_fin_scanline(void)
+         }
+ 
+         if (beeper_enabled.v) {
++            char beeper_sample=0;
+             if (beeper_real_enabled==0) {
+                 if (!(MACHINE_IS_SPECTRUM && !MACHINE_IS_INVES && beeper_silence_detection_counter==SILENCE_DETECTION_MAX)) {
+                     beeper_sample=value_beeper;
+                 }
+-                audio_valor_enviar_sonido_izquierdo += beeper_sample;
+-                audio_valor_enviar_sonido_derecho += beeper_sample;
+             }
+-
++            else if (timed_beeper) {
++                beeper_sample=timed_beeper_sample;
++            }
+             else {
+-                char suma_beeper=get_value_beeper_sum_array();
+-                beeper_sample=suma_beeper;
+-                audio_valor_enviar_sonido_izquierdo += suma_beeper;
+-                audio_valor_enviar_sonido_derecho += suma_beeper;
++                beeper_sample=get_value_beeper_sum_array();
+                 beeper_new_line();
+             }
+-
+-
++            audio_valor_enviar_sonido_izquierdo += beeper_sample;
++            audio_valor_enviar_sonido_derecho += beeper_sample;
+         }
+ 
+         if (audiodac_enabled.v) {
+@@ -688,13 +692,29 @@ void core_spectrum_fin_scanline(void)
  
          ay_chip_siguiente_ciclo();
  
@@ -64,18 +234,20 @@ index 21daf0791ea9c6b45d4c23cc3d57800b01c80a51..192e72007395ea1667bb7b3a4b0a3df0
 -        }
 +void core_spectrum_fin_scanline(void)
 +{
-+    int samples=1;
++    int first_sample=0;
++    int end_sample=1;
 +    int frame_samples=core_spectrum_audio_samples_per_frame();
 +    if (frame_samples) {
 +        // Distribuir el reloj de audio entre las líneas, sin congelar la fase AY
 +        // al rellenar cuadros cortos ni perder muestras al terminar cuadros largos.
-+        samples=((t_scanline+1)*frame_samples)/screen_scanlines-
-+            (t_scanline*frame_samples)/screen_scanlines;
++        first_sample=(t_scanline*frame_samples)/screen_scanlines;
++        end_sample=((t_scanline+1)*frame_samples)/screen_scanlines;
 +    }
-+    for (int i=0;i<samples;i++) core_spectrum_generate_audio_sample();
-+
-+    // No conservar escrituras del beeper de una línea sin muestra de salida.
-+    if (!samples && beeper_enabled.v && beeper_real_enabled) beeper_new_line();
++    int timed_beeper=frame_samples!=0;
++    for (int i=first_sample;i<end_sample;i++) {
++        char beeper_sample=timed_beeper ? beeper_spectrum_get_timed_sample(i) : 0;
++        core_spectrum_generate_audio_sample(timed_beeper,beeper_sample);
++    }
  
 +    if (MACHINE_IS_TSCONF) {
 +        tsconf_handle_line_interrupts();
@@ -83,6 +255,28 @@ index 21daf0791ea9c6b45d4c23cc3d57800b01c80a51..192e72007395ea1667bb7b3a4b0a3df0
      }
  
      //final de linea
--- 
-2.56.0
-
+diff --git a/src/cpu.c b/src/cpu.c
+index 8cc9f07..ba6a121 100644
+--- a/src/cpu.c
++++ b/src/cpu.c
+@@ -1218,6 +1218,7 @@ void reset_cpu(void)
+     t_estados=0;
+     t_scanline=0;
+     t_scanline_draw=0;
++    if (MACHINE_IS_SPECTRUM) beeper_spectrum_reset_sampler();
+ 
+     if (MACHINE_IS_INVES) {
+         //Inves
+diff --git a/src/menu/menu_items_settings.c b/src/menu/menu_items_settings.c
+index 4d5e5bf..5e22e53 100644
+--- a/src/menu/menu_items_settings.c
++++ b/src/menu/menu_items_settings.c
+@@ -16850,6 +16850,8 @@ void menu_spectrum_core_reduced(MENU_ITEM_PARAMETERS)
+ {
+     core_spectrum_uses_reduced.v ^=1;
+ 
++    beeper_spectrum_reset_sampler();
++    if (core_spectrum_uses_reduced.v) beeper_new_line();
+     set_cpu_core_loop();
+ 
+ }
