@@ -25,12 +25,12 @@ static void custom_draw(uint16_t x, uint16_t y, const zx_font_t *font, uint8_t c
     ++custom_draws;
 }
 
-static const zx_font_t custom_font = {&zx_font6_data[0][0], 5, 8, 6, 0, custom_draw};
+static const zx_font_t custom_font = {zx_font6_data[' '], 5, 8, 6, 0, custom_draw};
 
 /* Bottom character row in W3. Columns 38..41 exercise all four alignments,
  * including a glyph spilling into the last byte of the screen. */
 static void check_multicolor_font6(uint8_t ink) {
-    const uint8_t *glyph = zx_font6_data[0xc0 - 32];
+    const uint8_t *glyph = zx_font6_data[0xc0];
     uint8_t column, row;
     zx_set_ink(ink);
     zx_set_paper(1);
@@ -63,7 +63,7 @@ static void check_missing_backend(void) {
     ZX_ASSERT(zx_console_putc('A') == ZX_UNSUPPORTED);
     ZX_ASSERT(zx_console_putc('\t') == ZX_UNSUPPORTED);
     ZX_ASSERT(zx_console_draw(3, 2, "A") == ZX_UNSUPPORTED);
-    ZX_ASSERT(bc_text_draw_font(3, 2, "A", &zx_font6_data[0][0]) == ZX_UNSUPPORTED);
+    ZX_ASSERT(bc_text_draw_font(3, 2, "A", zx_font6_data[' ']) == ZX_UNSUPPORTED);
     ZX_ASSERT(zx_console_printf("A") == -1);
     ZX_ASSERT(zx_console_printf("ABCD") == -1);
     ZX_ASSERT(_console_x == 3 && _console_y == 2);
@@ -98,13 +98,13 @@ int main(void) {
         ZX_ASSERT(zx_set_draw_buffer(BC_VIDEO_ZX_MULTICOLOR, 5, ZX_WINDOW_3) == ZX_OK);
         ZX_ASSERT(zx_console_putc('A') == ZX_OK);
         ZX_ASSERT(_console_x == 4 && _console_y == 2);
-        ZX_ASSERT(bc_text_draw_font(3, 2, "A", &zx_font6_data[0][0]) == ZX_OK);
-        ZX_ASSERT(*cell_scanline == zx_font6_data['A' - 32][1]);
+        ZX_ASSERT(bc_text_draw_font(3, 2, "A", zx_font6_data[' ']) == ZX_OK);
+        ZX_ASSERT(*cell_scanline == zx_font6_data['A'][1]);
         *cell_scanline = 1;
         cell_scanline[0x2000] = 0x2e;
         ZX_ASSERT(zx_console_set_text_bg(ZX_TEXT_TRANSPARENT) == ZX_OK);
-        ZX_ASSERT(bc_text_draw_font(3, 2, "A", &zx_font6_data[0][0]) == ZX_OK);
-        ZX_ASSERT(*cell_scanline == (zx_font6_data['A' - 32][1] | 1));
+        ZX_ASSERT(bc_text_draw_font(3, 2, "A", zx_font6_data[' ']) == ZX_OK);
+        ZX_ASSERT(*cell_scanline == (zx_font6_data['A'][1] | 1));
         ZX_ASSERT(cell_scanline[0x2000] == 0x2e);
         ZX_ASSERT(zx_console_set_text_bg(ZX_TEXT_OPAQUE) == ZX_OK);
         ZX_ASSERT(zx_set_draw_buffer(BC_VIDEO_ZX_256, 5, ZX_WINDOW_3) == ZX_OK);
@@ -115,7 +115,7 @@ int main(void) {
         ZX_ASSERT(zx_console_putc('C') == ZX_OK && custom_draws == 1);
         ZX_ASSERT(zx_console_draw_op(0, 1, "ABCD\nE", ZX_TEXT_TRANSPARENT) == ZX_OK &&
                   custom_draws == 5);
-        ZX_ASSERT(bc_text_draw_font(3, 2, "A", &zx_font6_data[0][0]) == ZX_UNSUPPORTED);
+        ZX_ASSERT(bc_text_draw_font(3, 2, "A", zx_font6_data[' ']) == ZX_UNSUPPORTED);
         ZX_ASSERT(zx_console_set_font(&zx_font6) == ZX_OK);
         check_missing_backend();
         zx_test_step_marker("font_changes");

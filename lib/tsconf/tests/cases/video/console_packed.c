@@ -8,7 +8,7 @@ static volatile uint8_t *const screen = (volatile uint8_t *)SCREEN_BASE;
 extern const uint8_t font_8x8_zx_system[96][8];
 
 static void check_packed16(void) {
-    const uint8_t *glyph = zx_font6_data[0xc0 - 32];
+    const uint8_t *glyph = zx_font6_data[0xc0];
     zx_console_size_t grid;
     uint8_t row, x;
 

@@ -19,7 +19,7 @@ defc ZX_FONT_EXTENDED = 1 << ZX_FONT_EXTENDED_BIT
         ENDM
 
         MACRO ZX_FONT6_DESCRIPTOR glyph_table, renderer, flags
-        defw glyph_table
+        defw glyph_table+32*8       ; Start the bitmap console at code 32.
         defb 6,8,6,flags+ZX_FONT_EXTENDED
         defw renderer
         ENDM

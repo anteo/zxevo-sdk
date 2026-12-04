@@ -13,8 +13,9 @@ typedef enum { ZX_TEXT_OPAQUE, ZX_TEXT_TRANSPARENT } zx_text_bg_t;
 typedef void (*zx_font_draw_fn)(uint16_t x, uint16_t y, const zx_font_t *font, uint8_t code,
                                 uint8_t ink, uint8_t paper, zx_text_bg_t background);
 
-/* CP866 codes 32..255. The narrow renderer reads bits 6..1 of each row. */
-extern const uint8_t zx_font6_data[224][8];
+/* Full CP866 table, indexed directly by code 0..255. The narrow renderer
+ * reads bits 6..1 of each row. Hardware text uses all eight bits. */
+extern const uint8_t zx_font6_data[256][8];
 
 /* Built-in bitmap fonts. The 8x8 font advances eight pixels, and
  * zx_font6 draws and advances six pixels. */
@@ -27,7 +28,7 @@ extern const zx_font_t zx_font6;
 /* The built-in 8x8 font covers codes 32..127. Both built-in tables use eight
  * bytes per glyph, top row first. The 8x8 renderer reads bits 7..0. Width and
  * height are 1..8, and advance is at least width. Console rows advance by
- * eight pixels. The renderer interprets the glyph data.
+ * eight pixels. In a table-based descriptor, glyphs points to code 32.
  * Custom fonts use flags 0 for codes 32..127 or ZX_FONT_EXTENDED for 32..255. */
 struct zx_font {
     const uint8_t *glyphs;

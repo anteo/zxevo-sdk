@@ -43,9 +43,9 @@ static void check_console_font_codes(volatile uint8_t *bitmap) {
 
     ZX_ASSERT(zx_console_set_text_bg(ZX_TEXT_OPAQUE) == ZX_OK);
     ZX_ASSERT(zx_console_set_font(&zx_font6) == ZX_OK);
-    check_console_glyph(bitmap, 0x80, zx_font6_data[0x80 - 32], 1);
-    check_console_glyph(bitmap, 0xf0, zx_font6_data[0xf0 - 32], 1);
-    check_console_glyph(bitmap, 0xf1, zx_font6_data[0xf1 - 32], 1);
+    check_console_glyph(bitmap, 0x80, zx_font6_data[0x80], 1);
+    check_console_glyph(bitmap, 0xf0, zx_font6_data[0xf0], 1);
+    check_console_glyph(bitmap, 0xf1, zx_font6_data[0xf1], 1);
     check_console_glyph(bitmap, 0xff, space, 1);
     check_console_glyph(bitmap, 0xc4, horizontal, 1);
 

@@ -35,11 +35,11 @@ static void test_graphics_console(void) {
     ZX_ASSERT(zx_console_draw(0, 0, NULL) == ZX_INVALID_ARGUMENT);
     ZX_ASSERT(zx_console_draw(41, 0, "clip") == ZX_OK);
     ZX_ASSERT(zx_console_draw(42, 0, "edge") == ZX_INVALID_ARGUMENT);
-    ZX_ASSERT(bc_text_draw_font(0, 1, "raw", &zx_font6_data[0][0]) == ZX_OK);
-    ZX_ASSERT(bc_text_draw_font(31, 1, "clip", &zx_font6_data[0][0]) == ZX_OK);
+    ZX_ASSERT(bc_text_draw_font(0, 1, "raw", zx_font6_data[' ']) == ZX_OK);
+    ZX_ASSERT(bc_text_draw_font(31, 1, "clip", zx_font6_data[' ']) == ZX_OK);
     ZX_ASSERT(bc_text_draw_font(0, 1, NULL, &zx_font6_data[0][0]) == ZX_INVALID_ARGUMENT);
     ZX_ASSERT(bc_text_draw_font(0, 1, "raw", NULL) == ZX_INVALID_ARGUMENT);
-    ZX_ASSERT(bc_text_draw_font(32, 0, "edge", &zx_font6_data[0][0]) == ZX_INVALID_ARGUMENT);
+    ZX_ASSERT(bc_text_draw_font(32, 0, "edge", zx_font6_data[' ']) == ZX_INVALID_ARGUMENT);
 
     zx_test_step_marker("graphics_api");
 }
@@ -68,7 +68,7 @@ static void test_hardware_text(void) {
     ZX_ASSERT(zx_console_putc('\n') == ZX_OK);
     ZX_ASSERT(zx_console_puts("A\tB\rC\bD\ntext mode") == ZX_OK);
     ZX_ASSERT(zx_console_puts(NULL) == ZX_INVALID_ARGUMENT);
-    ZX_ASSERT(bc_text_draw_font(0, 0, "unsupported", &zx_font6_data[0][0]) == ZX_UNSUPPORTED);
+    ZX_ASSERT(bc_text_draw_font(0, 0, "unsupported", zx_font6_data[' ']) == ZX_UNSUPPORTED);
 
     zx_test_step_marker("text_api");
 }

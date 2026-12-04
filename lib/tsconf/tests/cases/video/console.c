@@ -10,7 +10,7 @@ static volatile uint8_t *const screen = (volatile uint8_t *)SCREEN_BASE;
 extern const uint8_t font_8x8_zx_system[96][8];
 
 static void check_zx(void) {
-    const uint8_t *narrow_a = zx_font6_data['A' - 32];
+    const uint8_t *narrow_a = zx_font6_data['A'];
     uint8_t row;
 
     ts_map_ram_page(ZX_WINDOW_3, 0x60);
