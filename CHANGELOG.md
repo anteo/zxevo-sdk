@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.4.3
+
+### Features
+
+- (font) **Breaking.** provide the complete CP866 glyph table
+  `zx_font6_data` now starts at code 00h. Use the character code directly as the index.
+
 ## v0.4.2
 
 ### Fixes
