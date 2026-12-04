@@ -13,7 +13,7 @@ EXTERN ts_draw_base
 EXTERN zx__font_rows_from_frame
 EXTERN zx__bitmap_offset
 EXTERN zx__draw_font6_cell
-EXTERN zx__font_overlay_rows
+EXTERN zx__font6_overlay_rows
 ENDIF
 
 ; Draw a six-pixel glyph, retaining neighbouring pixel bits.
@@ -62,9 +62,8 @@ IFDEF TSCONF_VIDEO_ZX
         pop ix
         jp zx__draw_font6_cell
 @overlay:
-        ld c,0fch
         pop ix
-        jp zx__font_overlay_rows
+        jp zx__font6_overlay_rows
 ENDIF
 ELSE
         ret

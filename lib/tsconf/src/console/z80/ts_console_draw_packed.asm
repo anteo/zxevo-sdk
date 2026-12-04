@@ -25,6 +25,7 @@ defc TS_GLYPH_WIDTH = -2
 ;
 ; glyph = font_rows(code); begin_window(page); dst = address(x, y);
 ; for (r=0; r<8; ++r) {
+;     bits = glyph[r] << (width == 6);
 ;     emit ink for set bits; emit paper for clear bits only if opaque;
 ;     dst += mode == 16c ? 256 : 512;
 ; }
@@ -72,6 +73,11 @@ ENDIF
         ld c,(iy+0)
         inc iy
         ld b,(ix+TS_GLYPH_WIDTH)
+        ld a,b
+        cp 6
+        jr nz,@pair_count
+        sla c
+@pair_count:
         srl b
 @pair:
         call @left_nibble
@@ -124,6 +130,10 @@ IFDEF TSCONF_VIDEO_256C
         ld c,(iy+0)
         inc iy
         ld b,(ix+TS_GLYPH_WIDTH)
+        ld a,b
+        cp 6
+        jr nz,@pixel
+        sla c
 @pixel:
         sla c
         ld a,e

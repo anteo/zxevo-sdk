@@ -25,7 +25,7 @@ EXTERN bc__video_pixel_regs
 ; Model:
 ;
 ; for (row=0; row<height; ++row) for (col=0; col<width; ++col) {
-;     set=rows[row] & (0x80>>col);
+;     set=rows[row] & ((width == 6 ? 0x40 : 0x80)>>col);
 ;     if (set || opaque) pixel(x+col,y+row,SET_COLOR,set?ink:paper);
 ; }
 ;
@@ -40,7 +40,12 @@ bc__font6_draw_pixels:
 @row:
         ld l,(ix-2)
         ld h,(ix-1)
+        ld a,(ix-3)
+        cp 6
         ld a,(hl)
+        jr nz,@source_ready
+        add a,a
+@source_ready:
         ld (ix-6),a
         inc hl
         ld (ix-2),l

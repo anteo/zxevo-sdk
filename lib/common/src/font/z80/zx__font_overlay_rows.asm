@@ -2,6 +2,29 @@
 
 SECTION code_clib
 PUBLIC zx__font_overlay_rows
+PUBLIC zx__font6_overlay_rows
+
+; Same coordinates as zx__font_overlay_rows, with six pixels in bits 6..1.
+; A positive destination shift offsets the centered source by one less bit.
+zx__font6_overlay_rows:
+        ld c,7eh
+        or a
+        jr z,@left
+        dec a
+        jr zx__font_overlay_rows
+@left:
+        ex de,hl
+        ld b,8
+@left_row:
+        ld a,(de)
+        inc de
+        add a,a
+        and 0fch
+        or (hl)
+        ld (hl),a
+        inc h
+        djnz @left_row
+        ret
 
 ; Overlay a glyph on eight aligned ZX bitmap rows, leaving attributes intact.
 ;

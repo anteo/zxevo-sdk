@@ -20,8 +20,8 @@ EXTERN _bc_video_operation_depth
 ; if (width != 6 || height != 8 || (x & 1) || (y & 7)) return draw_pixels();
 ; dst[i] = packed_address(x + 2*i, y), i = 0..2;
 ; for each of the eight glyph rows {
-;     paint_pair(dst[0], bits[7:6]); paint_pair(dst[1], bits[5:4]);
-;     paint_pair(dst[2], bits[3:2]);
+;     paint_pair(dst[0], bits[6:5]); paint_pair(dst[1], bits[4:3]);
+;     paint_pair(dst[2], bits[2:1]);
 ;     advance each destination by 256;
 ; }
 ;
@@ -107,6 +107,7 @@ bc__font6_draw_pentagon:
         ld b,(ix+BC_FONT6_INK_INK)
 @row:
         ld c,(iy+0)
+        sla c
         inc iy
         bit 0,(ix+BC_FONT6_BACKGROUND)
         jr nz,@overlay

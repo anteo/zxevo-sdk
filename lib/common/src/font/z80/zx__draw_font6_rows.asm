@@ -4,8 +4,8 @@ PUBLIC zx__draw_font6_rows
 
 ; Register ABI: HL = glyph, DE = first bitmap byte, A = shift 0/2/4/6.
 ; Draw eight opaque 6-pixel rows, preserving neighbours and IX/IY.
-; The caller guarantees y is aligned to eight scanlines. Lower glyph bits
-; are ignored. Counted loops keep shifts 4/6 compact instead of unrolling.
+; The caller guarantees y is aligned to eight scanlines. Each source row
+; uses bits 6..1. Counted loops keep shifts 4/6 compact instead of unrolling.
 ;
 ; Draws eight rows of an opaque six-pixel glyph at an aligned ZX position
 ; while keeping adjacent pixels intact.
@@ -13,7 +13,7 @@ PUBLIC zx__draw_font6_rows
 ; Model:
 ;
 ; for (row=0; row<8; ++row) {
-;     bits=(glyph[row]&0xfc); merge six opaque bits at shift 0/2/4/6;
+;     bits=(glyph[row]&0x7e)<<1; merge six opaque bits at shift 0/2/4/6;
 ;     bitmap+=0x100; /* y is aligned so all eight rows remain in one cell */
 ; }
 ;
@@ -32,7 +32,8 @@ zx__draw_font6_rows:
 @shift6:
         ld a,(de)
         rlca
-        rlca                         ; glyph bits 7..2 now occupy bits 1,0,7..4
+        rlca
+        rlca                         ; glyph bits 6..1 now occupy bits 1,0,7..4
         ld c,a
         xor (hl)
         and 03h
@@ -51,7 +52,6 @@ zx__draw_font6_rows:
         ret
 @shift4:
         ld a,(de)
-        rrca
         rrca
         rrca
         rrca                         ; low nibble here, bits 7..6 in the next byte
@@ -74,7 +74,6 @@ zx__draw_font6_rows:
 @shift2:
         ld a,(de)
         rrca
-        rrca
         xor (hl)
         and 3fh
         xor (hl)
@@ -85,6 +84,7 @@ zx__draw_font6_rows:
         ret
 @shift0:
         ld a,(de)
+        rlca
         xor (hl)
         and 0fch
         xor (hl)

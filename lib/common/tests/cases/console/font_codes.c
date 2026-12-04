@@ -7,7 +7,7 @@
 
 /* Render through both console entry points on a mapped ZX-layout bitmap. */
 static void check_console_glyph(volatile uint8_t *bitmap, uint8_t code, const uint8_t *glyph,
-                                uint8_t mask) {
+                                uint8_t narrow) {
     char text[] = {(char)code, '\0'};
     uint8_t row;
 
@@ -23,7 +23,7 @@ static void check_console_glyph(volatile uint8_t *bitmap, uint8_t code, const ui
 
     for (row = 0; row < 8; ++row) {
         volatile uint8_t *scanline = bitmap + 256u * row;
-        uint8_t expected = (glyph[row] & mask) | (uint8_t)~mask;
+        uint8_t expected = narrow ? ((glyph[row] << 1) & 0xfc) | 3 : glyph[row];
         ZX_ASSERT(scanline[0] == expected && scanline[0x20] == expected);
         ZX_ASSERT(scanline[1] == 0x5a && scanline[0x21] == 0x5a);
     }
@@ -31,11 +31,11 @@ static void check_console_glyph(volatile uint8_t *bitmap, uint8_t code, const ui
 
 static void check_console_font_codes(volatile uint8_t *bitmap) {
     static const uint8_t space[8] = {0};
-    static const uint8_t horizontal[8] = {0, 0, 0, 0, 0xfc, 0, 0, 0};
+    static const uint8_t horizontal[8] = {0, 0, 0, 0, 0x7e, 0, 0, 0};
     static const uint8_t custom_glyphs[224][8] = {
-        ['?' - 32] = {0x40, 0x20, 0x10, 0x08, 0x04, 0, 0, 0},
-        [0x80 - 32] = {0x84, 0, 0x84, 0, 0x84, 0, 0x84, 0},
-        [0xff - 32] = {0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0, 0},
+        ['?' - 32] = {0x20, 0x10, 0x08, 0x04, 0x02, 0, 0, 0},
+        [0x80 - 32] = {0xc3, 0x81, 0x42, 0, 0x42, 0, 0x42, 0},
+        [0xff - 32] = {0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0, 0},
     };
     const zx_font_t *original = zx_console_get_font();
     const uint8_t *question = zx_font8.glyphs + ('?' - 32) * 8;
@@ -43,26 +43,26 @@ static void check_console_font_codes(volatile uint8_t *bitmap) {
 
     ZX_ASSERT(zx_console_set_text_bg(ZX_TEXT_OPAQUE) == ZX_OK);
     ZX_ASSERT(zx_console_set_font(&zx_font6) == ZX_OK);
-    check_console_glyph(bitmap, 0x80, zx_font6_data[0x80 - 32], 0xfc);
-    check_console_glyph(bitmap, 0xf0, zx_font6_data[0xf0 - 32], 0xfc);
-    check_console_glyph(bitmap, 0xf1, zx_font6_data[0xf1 - 32], 0xfc);
-    check_console_glyph(bitmap, 0xff, space, 0xfc);
-    check_console_glyph(bitmap, 0xc4, horizontal, 0xfc);
+    check_console_glyph(bitmap, 0x80, zx_font6_data[0x80 - 32], 1);
+    check_console_glyph(bitmap, 0xf0, zx_font6_data[0xf0 - 32], 1);
+    check_console_glyph(bitmap, 0xf1, zx_font6_data[0xf1 - 32], 1);
+    check_console_glyph(bitmap, 0xff, space, 1);
+    check_console_glyph(bitmap, 0xc4, horizontal, 1);
 
     ZX_ASSERT(zx_console_set_font(&zx_font8) == ZX_OK);
-    check_console_glyph(bitmap, 0x80, question, 0xff);
-    check_console_glyph(bitmap, 0xff, question, 0xff);
+    check_console_glyph(bitmap, 0x80, question, 0);
+    check_console_glyph(bitmap, 0xff, question, 0);
 
     custom.glyphs = custom_glyphs[0];
     custom.flags |= ZX_FONT_EXTENDED;
     ZX_ASSERT(zx_console_set_font(&custom) == ZX_OK);
-    check_console_glyph(bitmap, 0x80, custom_glyphs[0x80 - 32], 0xfc);
-    check_console_glyph(bitmap, 0xff, custom_glyphs[0xff - 32], 0xfc);
+    check_console_glyph(bitmap, 0x80, custom_glyphs[0x80 - 32], 1);
+    check_console_glyph(bitmap, 0xff, custom_glyphs[0xff - 32], 1);
 
     custom.flags &= (uint8_t)~ZX_FONT_EXTENDED;
     ZX_ASSERT(zx_console_set_font(&custom) == ZX_OK);
-    check_console_glyph(bitmap, 0x80, custom_glyphs['?' - 32], 0xfc);
-    check_console_glyph(bitmap, 0xff, custom_glyphs['?' - 32], 0xfc);
+    check_console_glyph(bitmap, 0x80, custom_glyphs['?' - 32], 1);
+    check_console_glyph(bitmap, 0xff, custom_glyphs['?' - 32], 1);
     ZX_ASSERT(zx_console_set_font(original) == ZX_OK);
 }
 

@@ -48,7 +48,7 @@ static void check_multicolor_font6(uint8_t ink) {
         ZX_ASSERT(zx_console_draw_op(column, 23, "\xc0", ZX_TEXT_OPAQUE) == ZX_OK);
         for (row = 0; row < 8; ++row) {
             volatile uint8_t *p = first + 256u * row;
-            uint16_t bits = ink == 1 ? 0 : (uint16_t)glyph[row] << 8;
+            uint16_t bits = ink == 1 ? 0 : (uint16_t)(glyph[row] & 0x7e) << 9;
             uint16_t expected = (0xa55au & ~mask) | ((bits >> shift) & mask);
             uint8_t attr = ink == 1 ? 0x09 : 0x4a;
             ZX_ASSERT(p[0] == (uint8_t)(expected >> 8) && p[1] == (uint8_t)expected);
@@ -82,7 +82,7 @@ static void check_multicolor_ram_font(void) {
     ZX_ASSERT(zx_console_set_font(&font) == ZX_OK);
     ZX_ASSERT(zx_console_draw_op(0, 0, " ", ZX_TEXT_OPAQUE) == ZX_OK);
     ZX_ASSERT(zx_console_set_font(&zx_font6) == ZX_OK);
-    ZX_ASSERT(glyph[1] == 0x4a && bitmap[0x100] == (0x4a & 0xfc));
+    ZX_ASSERT(glyph[1] == 0x4a && bitmap[0x100] == (0x4a << 1));
 }
 
 int main(void) {

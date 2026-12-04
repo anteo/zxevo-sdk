@@ -17,7 +17,7 @@ EXTERN _bc_video_page1_base
 ; field[0..1] = masks_for_span(x&7, width);
 ; keep[i] = transparent ? 0xff : ~field[i];
 ; for (r=0; r<height; ++r) {
-;     bits = ror8(glyph[r], x&7);
+;     bits = ror8(glyph[r], (x - (width == 6)) & 7);
 ;     for each covered column i:
 ;         bitmap[i] = (bitmap[i] & keep[i]) | (bits & field[i]);
 ;     advance one scanline;
@@ -55,6 +55,14 @@ bc__font6_draw_atm640:
         push hl                      ; bitmap address across mask setup
 
         call bc__font6_bitmap_masks
+        ld a,(ix+BC_FONT6_WIDTH)
+        cp 6
+        jr nz,@pick_writer
+        dec e
+        ld a,e
+        and 7
+        ld e,a
+@pick_writer:
         ld hl,@opaque
         bit 0,(ix+BC_FONT6_BACKGROUND)
         jr z,@rotation

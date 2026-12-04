@@ -18,7 +18,7 @@ EXTERN _bc_video_page1_base
 ; first, middle, last = addresses(x, x+2, x+4, y);
 ; to_middle = middle - first; to_last = last - middle;
 ; for (row = 0; row < 8; ++row, first += 40) {
-;     bits = glyph[row];
+;     bits = glyph[row] << 1;
 ;     if (transparent && !(bits & 0xfc)) continue;
 ;     paint_pair(first, bits >> 6);
 ;     paint_pair(first + to_middle, (bits >> 4) & 3);
@@ -96,6 +96,7 @@ bc__font6_draw_atm320:
 @row:
         ld a,(iy+0)
         inc iy
+        add a,a
         and 0fch
         jr z,@empty_row
         push hl

@@ -34,7 +34,7 @@ static void check_packed16(void) {
         for (x = 0; x < 6; ++x) {
             uint8_t pair = screen[offset + (x >> 1)];
             uint8_t pixel = (x & 1) ? pair & 15 : pair >> 4;
-            ZX_ASSERT(pixel == ((glyph[row] & (0x80u >> x)) ? 10 : 3));
+            ZX_ASSERT(pixel == ((glyph[row] & (0x40u >> x)) ? 10 : 3));
         }
         ZX_ASSERT(screen[offset - 1] == 0x33 && screen[offset + 3] == 0x33);
         ZX_ASSERT(

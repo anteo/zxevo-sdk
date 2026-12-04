@@ -7,6 +7,7 @@ EXTERN zx__attribute_address
 EXTERN zx__bitmap_offset
 EXTERN zx__draw_font6_cell
 EXTERN zx__encode_attribute
+EXTERN zx__font6_overlay_rows
 EXTERN zx__font_overlay_rows
 INCLUDE "console/font6_bitmap.inc"
 SECTION code_clib
@@ -99,9 +100,15 @@ bc__font6_draw_zx:
         ex de,hl
         ld l,(ix+BC_FONT6_SOURCE)
         ld h,(ix+BC_FONT6_SOURCE+1)
-        ld a,(ix+BC_FONT6_SHIFT)
         ld c,(ix+BC_FONT6_GLYPH_MASK)
+        ld a,(ix+BC_FONT6_WIDTH)
+        cp 6
+        ld a,(ix+BC_FONT6_SHIFT)
+        jr z,@narrow_overlay
         call zx__font_overlay_rows
+        jp bc__font6_draw_return
+@narrow_overlay:
+        call zx__font6_overlay_rows
         jp bc__font6_draw_return
 @overlay_masks:
         ld bc,0ffffh
@@ -111,7 +118,12 @@ bc__font6_draw_zx:
         ld e,(ix+BC_FONT6_SOURCE)
         ld d,(ix+BC_FONT6_SOURCE+1)
 @row:
+        ld a,(ix+BC_FONT6_WIDTH)
+        cp 6
         ld a,(de)
+        jr nz,@source_ready
+        add a,a
+@source_ready:
         inc de
         and (ix+BC_FONT6_GLYPH_MASK)
         ld c,0

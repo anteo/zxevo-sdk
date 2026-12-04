@@ -50,8 +50,9 @@ static void check_zx(void) {
     zx_console_putc('A');
     for (row = 0; row < 8; ++row) {
         uint16_t offset = 0x20 + 256u * row;
-        ZX_ASSERT(screen[offset] == narrow_a[row] >> 6);
-        ZX_ASSERT(screen[offset + 1] == (uint8_t)(narrow_a[row] << 2));
+        uint8_t bits = narrow_a[row] & 0x7e;
+        ZX_ASSERT(screen[offset] == bits >> 5);
+        ZX_ASSERT(screen[offset + 1] == (uint8_t)(bits << 3));
     }
     ZX_ASSERT(screen[0x1820] == 0x47 && screen[0x1821] == 0x47);
     for (row = 0; row < 8; ++row) {
@@ -62,8 +63,9 @@ static void check_zx(void) {
     ZX_ASSERT(zx_console_draw_op(1, 1, "A", ZX_TEXT_TRANSPARENT) == ZX_OK);
     for (row = 0; row < 8; ++row) {
         uint16_t offset = 0x20 + 256u * row;
-        ZX_ASSERT(screen[offset] == (uint8_t)(0x80 | (narrow_a[row] >> 6)));
-        ZX_ASSERT(screen[offset + 1] == (uint8_t)(1 | (narrow_a[row] << 2)));
+        uint8_t bits = narrow_a[row] & 0x7e;
+        ZX_ASSERT(screen[offset] == (uint8_t)(0x80 | (bits >> 5)));
+        ZX_ASSERT(screen[offset + 1] == (uint8_t)(1 | (bits << 3)));
     }
     ZX_ASSERT(screen[0x1820] == 0x47 && screen[0x1821] == 0x47);
     ts_console_set_attribute(0xc7);
