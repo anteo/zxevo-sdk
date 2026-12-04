@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.4.2
+
+### Fixes
+
+- (font) correct the 6x8 digit five glyph
+- (font) use centered CP866 glyphs for 6x8 rendering
+
 ## v0.4.1
 
 ### Documentation

@@ -3,7 +3,7 @@
 
 #define ZXEVO_SDK_VERSION_MAJOR 0
 #define ZXEVO_SDK_VERSION_MINOR 4
-#define ZXEVO_SDK_VERSION_PATCH 1
+#define ZXEVO_SDK_VERSION_PATCH 2
 
 /* Return the version of the linked SDK as a static MAJOR.MINOR.PATCH string. */
 const char *zx_sdk_version(void);
